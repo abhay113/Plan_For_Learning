@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Backend Engineering Curriculum — Abhay</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#52524e;--text3:#888780;
+  --border:#e0dfd8;--border2:#c8c7c0;
+  --accent:#1a6ef5;--accent-bg:#eaf1fe;
+  --success:#2d7d4f;--success-bg:#eaf4ee;
+  --radius:10px;--radius-sm:6px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+    --text:#e8e7e2;--text2:#a0a09a;--text3:#666660;
+    --border:#3a3a36;--border2:#505050;
+    --accent:#4d8ef7;--accent-bg:#1a2a4a;
+    --success:#3d9e68;--success-bg:#162a1e;
+  }
+}
+body{background:var(--bg);color:var(--text);line-height:1.6;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;padding:1.5rem 0}
+.main{flex:1;padding:2rem 2.5rem;max-width:960px}
+@media(max-width:700px){.app{flex-direction:column}.sidebar{width:100%;min-height:auto;height:auto;position:relative;padding:.75rem 0}}
+
+/* Sidebar nav */
+.sidebar-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:.25rem 1.25rem;margin-bottom:.5rem}
+.nav-item{display:flex;align-items:center;gap:8px;padding:.45rem 1.25rem;cursor:pointer;font-size:13.5px;color:var(--text2);border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+.nav-num{font-size:11px;color:var(--text3);min-width:18px}
+.nav-divider{height:1px;background:var(--border);margin:.5rem 1.25rem}
+
+/* Panels */
+.panel{display:none}
+.panel.active{display:block}
+
+/* Typography */
+h1{font-size:24px;font-weight:600;margin-bottom:.35rem}
+h2{font-size:18px;font-weight:600;margin-bottom:.75rem;margin-top:1.5rem}
+h3{font-size:15px;font-weight:600;margin-bottom:.5rem}
+.subtitle{font-size:14px;color:var(--text2);margin-bottom:1.5rem;line-height:1.55}
+.page-header{margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+
+/* Tags & badges */
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin:.4rem 0}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.badge-blue{background:var(--accent-bg);color:var(--accent)}
+.badge-green{background:var(--success-bg);color:var(--success)}
+
+/* Overview grid */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:1.25rem 0}
+.ov-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;cursor:pointer;transition:border-color .12s}
+.ov-card:hover{border-color:var(--accent)}
+.ov-num{font-size:11px;color:var(--text3);margin-bottom:3px}
+.ov-name{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.ov-desc{font-size:12px;color:var(--text2);line-height:1.45}
+.ov-time{font-size:11px;color:var(--text3);margin-top:6px}
+
+/* Dep chain */
+.dep-chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:1rem;background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border);margin:.75rem 0}
+.dep-node{font-size:12px;padding:4px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.dep-arrow{color:var(--text3);font-size:13px}
+
+/* Level cards */
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:1rem 0}
+.level-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;cursor:pointer;transition:border-color .12s}
+.level-card:hover,.level-card.open{border-color:var(--accent)}
+.level-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.level-label{font-size:11px;color:var(--text3);font-weight:500}
+.level-chevron{font-size:14px;color:var(--text3);transition:transform .15s}
+.level-card.open .level-chevron{transform:rotate(90deg)}
+.level-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.level-detail{display:none;padding-top:12px;margin-top:10px;border-top:1px solid var(--border)}
+.level-card.open .level-detail{display:block}
+.detail-label{font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:.75rem 0 .35rem}
+.detail-list{list-style:none;padding:0}
+.detail-list li{font-size:13px;padding:2.5px 0 2.5px 16px;position:relative;color:var(--text2);line-height:1.5}
+.detail-list li::before{content:"→";position:absolute;left:0;color:var(--text3);font-size:10px;top:5px}
+.resource-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--accent);border:1px solid var(--border);padding:3px 9px;border-radius:20px;margin:2px;cursor:pointer}
+.resource-chip:hover{background:var(--accent-bg)}
+.why-box{font-size:13px;color:var(--text2);line-height:1.55;padding:.6rem .8rem;background:var(--bg);border-left:3px solid var(--accent);border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin:.35rem 0}
+
+/* Timeline */
+.month-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;cursor:pointer}
+.month-header{display:flex;align-items:center;gap:12px;padding:.875rem 1.25rem}
+.month-label{font-size:13px;font-weight:600;min-width:78px}
+.month-focus{font-size:13px;color:var(--text2);flex:1}
+.month-chevron{font-size:14px;color:var(--text3);transition:transform .15s}
+.month-card.open .month-chevron{transform:rotate(90deg)}
+.month-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+.month-card.open .month-body{display:block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1rem}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+.milestone-box{background:var(--success-bg);border:1px solid #b6dfc7;border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:13px;color:var(--text);margin-top:.875rem}
+.milestone-box strong{color:var(--success)}
+
+/* Projects */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.proj-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.125rem 1.25rem}
+.proj-title{font-size:14.5px;font-weight:600;margin-bottom:6px}
+.proj-month{font-size:11px;color:var(--text3)}
+.proj-desc{font-size:13px;color:var(--text2);line-height:1.55;margin:.5rem 0 .75rem}
+
+/* Interview ready box */
+.interview-box{background:var(--accent-bg);border:1px solid #b0c8f8;border-radius:var(--radius);padding:1.25rem 1.5rem;margin-top:1.5rem}
+.interview-box h3{font-size:15px;color:var(--accent);margin-bottom:.5rem}
+.interview-box p{font-size:13.5px;color:var(--text);line-height:1.6}
+
+/* Search */
+.search-bar{display:flex;align-items:center;gap:8px;padding:.6rem 1rem;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);margin-bottom:1.25rem}
+.search-bar input{flex:1;border:none;background:transparent;font-size:13.5px;color:var(--text);outline:none}
+.search-bar input::placeholder{color:var(--text3)}
+#search-results{margin-top:.75rem}
+.search-hit{padding:.6rem .875rem;background:var(--bg2);border-radius:var(--radius-sm);margin-bottom:6px;cursor:pointer;font-size:13px;border:1px solid var(--border)}
+.search-hit:hover{border-color:var(--accent)}
+.search-hit-domain{font-size:11px;color:var(--text3)}
+
+/* Utility */
+.info-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem}
+.scrolltop{position:fixed;bottom:1.5rem;right:1.5rem;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;z-index:100}
+.scrolltop.visible{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-title">Curriculum</div>
+  <div class="nav-item active" onclick="nav('overview')"><span class="nav-num">🗺</span>Overview</div>
+  <div class="nav-item" onclick="nav('search')"><span class="nav-num">🔍</span>Search</div>
+  <div class="nav-divider"></div>
+  <div class="sidebar-title">Domains</div>
+  <div class="nav-item" onclick="nav('dsa')"><span class="nav-num">01</span>DSA</div>
+  <div class="nav-item" onclick="nav('sysdesign')"><span class="nav-num">02</span>System Design</div>
+  <div class="nav-item" onclick="nav('db')"><span class="nav-num">03</span>Databases</div>
+  <div class="nav-item" onclick="nav('dist')"><span class="nav-num">04</span>Distributed Systems</div>
+  <div class="nav-item" onclick="nav('cloud')"><span class="nav-num">05</span>Cloud (AWS)</div>
+  <div class="nav-item" onclick="nav('docker')"><span class="nav-num">06</span>Docker & K8s</div>
+  <div class="nav-item" onclick="nav('net')"><span class="nav-num">07</span>Networking</div>
+  <div class="nav-item" onclick="nav('os')"><span class="nav-num">08</span>Operating Systems</div>
+  <div class="nav-item" onclick="nav('arch')"><span class="nav-num">09</span>Architecture</div>
+  <div class="nav-item" onclick="nav('ai')"><span class="nav-num">10</span>AI Engineering</div>
+  <div class="nav-divider"></div>
+  <div class="sidebar-title">Planning</div>
+  <div class="nav-item" onclick="nav('timeline')"><span class="nav-num">📅</span>12-Month Plan</div>
+  <div class="nav-item" onclick="nav('projects')"><span class="nav-num">🏗</span>Capstone Projects</div>
+  <div class="nav-item" onclick="nav('progress')"><span class="nav-num">✅</span>Progress Tracker</div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="main-area">
+
+<!-- OVERVIEW -->
+<div id="panel-overview" class="panel active">
+  <div class="page-header">
+    <h1>Complete Engineering Curriculum</h1>
+    <p class="subtitle">10 domains · Level 1–10 each · 12-month study plan · Built for MERN engineers targeting senior backend + AI roles</p>
+    <div class="info-chips">
+      <span class="badge badge-blue">10 domains</span>
+      <span class="badge badge-blue">100 levels total</span>
+      <span class="badge badge-green">~12–18 months</span>
+      <span class="badge badge-blue">1–2 hrs weekdays · 4–5 hrs weekends</span>
+    </div>
+  </div>
+
+  <h2>Domain Map</h2>
+  <div class="overview-grid" id="ov-grid"></div>
+
+  <h2>Prerequisite Dependency Chain</h2>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:.75rem">Follow this order. Don't start Distributed Systems before Networking + DB are solid.</p>
+  <div class="dep-chain">
+    <div class="dep-node">OS + Networking</div><span class="dep-arrow">→</span>
+    <div class="dep-node">Databases</div><span class="dep-arrow">→</span>
+    <div class="dep-node">Distributed Systems</div><span class="dep-arrow">→</span>
+    <div class="dep-node">System Design</div>
+  </div>
+  <div class="dep-chain">
+    <div class="dep-node">Docker basics</div><span class="dep-arrow">→</span>
+    <div class="dep-node">Cloud (AWS)</div><span class="dep-arrow">→</span>
+    <div class="dep-node">Kubernetes (advanced)</div>
+  </div>
+  <div class="dep-chain">
+    <div class="dep-node">DSA (start Month 1, run parallel)</div><span class="dep-arrow">+</span>
+    <div class="dep-node">Architecture (Month 4+)</div><span class="dep-arrow">→</span>
+    <div class="dep-node">AI Engineering (Month 9+)</div>
+  </div>
+
+  <h2>Study Time Budget</h2>
+  <div class="dep-chain" style="flex-direction:column;align-items:flex-start;gap:6px">
+    <div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Weekdays (Mon–Fri):</strong> 1–2 hrs/day → ~7–10 hrs/week → Theory, reading, watching lectures</div>
+    <div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Weekends (Sat–Sun):</strong> 4–5 hrs/day → ~8–10 hrs/week → Projects, exercises, mock interviews</div>
+    <div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">Total:</strong> ~15–20 hrs/week · ~65–80 hrs/month</div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div id="panel-search" class="panel">
+  <div class="page-header">
+    <h1>Search Curriculum</h1>
+    <p class="subtitle">Search across all domains, levels, concepts, and resources</p>
+  </div>
+  <div class="search-bar">
+    <span style="color:var(--text3)">🔍</span>
+    <input type="text" id="search-input" placeholder="e.g. Raft, pgvector, Kafka, system design, LRU cache..." oninput="doSearch(this.value)">
+  </div>
+  <div id="search-results"></div>
+</div>
+
+<!-- DOMAIN PANELS (generated by JS) -->
+<div id="panel-dsa" class="panel"></div>
+<div id="panel-sysdesign" class="panel"></div>
+<div id="panel-db" class="panel"></div>
+<div id="panel-dist" class="panel"></div>
+<div id="panel-cloud" class="panel"></div>
+<div id="panel-docker" class="panel"></div>
+<div id="panel-net" class="panel"></div>
+<div id="panel-os" class="panel"></div>
+<div id="panel-arch" class="panel"></div>
+<div id="panel-ai" class="panel"></div>
+
+<!-- TIMELINE -->
+<div id="panel-timeline" class="panel">
+  <div class="page-header">
+    <h1>12-Month Study Plan</h1>
+    <p class="subtitle">Click each month to expand the full schedule, parallel topics, and milestone checkpoint.</p>
+  </div>
+  <div id="timeline-container"></div>
+</div>
+
+<!-- PROJECTS -->
+<div id="panel-projects" class="panel">
+  <div class="page-header">
+    <h1>Capstone Projects</h1>
+    <p class="subtitle">6 cross-domain projects that combine what you've learned. Build these at the milestone months.</p>
+  </div>
+  <div class="projects-grid" id="projects-container"></div>
+  <div class="interview-box">
+    <h3>🎯 When are you ready for senior backend interviews?</h3>
+    <p>After Month 10–11: DSA Levels 1–8, System Design Levels 1–7, Databases Levels 1–7, Distributed Systems Levels 1–6, Cloud Levels 1–6, Docker/K8s Levels 1–6, Architecture Levels 1–6, and at least 3 capstone projects complete. You do NOT need to finish all 10 levels in every domain before applying. Go wide and deep enough, then start applying.</p>
+  </div>
+</div>
+
+<!-- PROGRESS TRACKER -->
+<div id="panel-progress" class="panel">
+  <div class="page-header">
+    <h1>Progress Tracker</h1>
+    <p class="subtitle">Check off levels as you complete them. Progress is saved in your browser (localStorage).</p>
+  </div>
+  <div id="progress-container"></div>
+  <div style="margin-top:1.5rem;display:flex;gap:10px;flex-wrap:wrap">
+    <button onclick="saveProgress()" style="padding:.5rem 1.25rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px">Save Progress</button>
+    <button onclick="clearProgress()" style="padding:.5rem 1.25rem;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px">Clear All</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<button class="scrolltop" id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===================== DATA =====================
+const DOMAINS = [
+  {id:'dsa',num:'01',name:'Data Structures & Algorithms',desc:'Arrays to graphs, sorting to DP, interview-grade problem solving',time:'~14 weeks',prereq:'Basic programming (you have this). Study in parallel with everything else from Month 1.',
+   levels:[
+    {n:1,t:'Arrays, Strings & Big-O',time:'2 weeks',why:"Every algorithm problem starts here. Big-O analysis is the language of interviews.",
+     concepts:['Big-O and Big-Theta notation — time and space complexity','Arrays: traversal, two-pointer technique, sliding window','String manipulation, character frequency maps, hashing','Prefix sums and difference arrays for range queries','In-place vs extra space tradeoffs'],
+     exercises:['Solve 30 LeetCode easy problems (arrays/strings only — filter by tag)','Implement prefix sum array from scratch, use it for range sum queries','Two-sum, three-sum, subarray sum equals K, longest substring without repeat','Write Big-O analysis for every solution you write — make it a habit'],
+     resources:['Abdul Bari Algorithms playlist — YouTube (start here, very visual)','CS Dojo DSA for Beginners — YouTube','NeetCode 150 — neetcode.io (free roadmap + solutions)','LeetCode Explore Cards — free tier, Arrays 101']},
+    {n:2,t:'Linked Lists, Stacks & Queues',time:'1.5 weeks',why:"Foundational pointer manipulation. Stacks/queues appear in DFS/BFS and OS internals.",
+     concepts:['Singly and doubly linked lists — insert, delete, reverse','Runner technique (fast/slow pointers)','Stack: monotonic stack patterns for next greater element problems','Queue, deque (double-ended queue), circular queue','LRU Cache: doubly linked list + hash map combo'],
+     exercises:['Reverse linked list (iterative and recursive)','Detect cycle in linked list (Floyd\'s algorithm)','Implement LRU cache from scratch','Balanced parentheses, min stack (O(1) getMin)','Sliding window maximum using deque'],
+     resources:['NeetCode Linked List series — YouTube','MIT OCW 6.006 Lectures 2–4 — YouTube (free)']},
+    {n:3,t:'Binary Search & Sorting',time:'1.5 weeks',why:"Binary search is the most underrated pattern. Sorting internals matter for system design.",
+     concepts:['Binary search: classic, on rotated arrays, on answer space (search on result)','Merge sort internals and recursion tree','Quick sort: partition, pivot selection, worst case','Heap sort, counting sort, radix sort','When to use which sort — stability, in-place, average vs worst'],
+     exercises:['Implement merge sort and quicksort from scratch — no library','Koko eating bananas, search in rotated sorted array','Find minimum in rotated sorted array, find peak element','Binary search on answer space: capacity to ship packages'],
+     resources:["Abdul Bari Sorting Algorithms playlist — YouTube","CS50 Week 3 (Algorithms) — YouTube","Visualgo.net — animated sorting visualizations (free)"]},
+    {n:4,t:'Trees & Binary Search Trees',time:'2 weeks',why:"Trees are everywhere: file systems, databases (B-trees), parsers, and ~30% of interview questions.",
+     concepts:['DFS traversals: preorder, inorder, postorder — recursive and iterative','BFS (level order) using a queue','BST: insert, delete, search, validation (inorder must be sorted)','Tree height, diameter, lowest common ancestor (LCA)','N-ary trees — same traversals, different structure','Trie (prefix tree) — insert, search, startsWith'],
+     exercises:['Serialize and deserialize a binary tree','Level order traversal with level tracking','Validate BST (tricky — pass min/max bounds down)','Implement a Trie from scratch, then add word search','Construct binary tree from preorder and inorder traversal'],
+     resources:['NeetCode Trees playlist — YouTube','William Fiset Tree series — YouTube (very thorough)']},
+    {n:5,t:'Heaps, Priority Queues & Hashing',time:'1.5 weeks',why:"Heaps solve 'top K' problems. Hash maps are O(1) lookup in real backend code.",
+     concepts:['Min-heap and max-heap — heapify, insert, extract','Priority queue patterns: K closest points, merge K sorted lists','Hash map internals: separate chaining vs open addressing','Load factor and rehashing','Bloom filters (concept) — probabilistic membership'],
+     exercises:['Top K frequent elements (heap + hash map)','Merge K sorted linked lists (min-heap)','Find median from data stream (two heaps)','Design a hash map from scratch (with collision handling)'],
+     resources:['NeetCode Heap playlist — YouTube','MIT 6.006 Hashing lecture — YouTube']},
+    {n:6,t:'Graphs: BFS, DFS & Topological Sort',time:'2 weeks',why:"Dependency graphs, social networks, routing — graphs are the backbone of distributed systems.",
+     concepts:['Graph representations: adjacency list (preferred) and matrix','BFS: shortest path in unweighted graphs','DFS: cycle detection, connected components, path finding','Topological sort: Kahn\'s algorithm (BFS-based) and DFS-based','Union-Find (Disjoint Set Union) — with path compression and union by rank'],
+     exercises:['Number of islands (DFS/BFS on grid)','Course Schedule I and II (topological sort + cycle detection)','Clone graph','Redundant connection (union-find)','Pacific Atlantic water flow'],
+     resources:['William Fiset Graph Theory playlist — YouTube (best graph course)','NeetCode Graphs playlist — YouTube']},
+    {n:7,t:'Shortest Path & Advanced Graphs',time:'1.5 weeks',why:"Dijkstra is used in networking and routing. Bellman-Ford handles negative weights in distributed systems.",
+     concepts:["Dijkstra's algorithm — priority queue implementation","Bellman-Ford — handles negative weights, detects negative cycles","Floyd-Warshall — all-pairs shortest paths","Minimum spanning tree: Prim's and Kruskal's","A* pathfinding (conceptual understanding)"],
+     exercises:["Network delay time (Dijkstra)","Cheapest flights within K stops (Bellman-Ford variant)","Reconstruct itinerary (Eulerian path)","Min cost to connect all points (MST — Prim's)"],
+     resources:["William Fiset Shortest Path series — YouTube","MIT 6.006 Lectures 13–14 — YouTube"]},
+    {n:8,t:'Dynamic Programming',time:'3 weeks',why:"DP is the hardest category. ~40% of FAANG hard questions involve DP. It trains you to think in states and transitions.",
+     concepts:['Top-down memoization (DFS + cache) vs bottom-up tabulation','1D DP: climbing stairs, house robber, coin change','2D DP: grid problems (unique paths, min path sum), edit distance','DP on strings: longest common subsequence, palindrome partitioning','Knapsack and unbounded knapsack','DP on trees, DP on subsets (bitmask DP)'],
+     exercises:['Longest common subsequence','Coin change I and II','Partition equal subset sum (subset DP)','Word break and word break II','Burst balloons (interval DP)','Regular expression matching (hard — do it)','Edit distance'],
+     resources:["NeetCode DP playlist — YouTube","Aditya Verma DP playlist — YouTube (most thorough DP course in English)","Errichto DP tutorials — YouTube","Atcoder DP contest — for practice"]},
+    {n:9,t:'Backtracking & Advanced Patterns',time:'1.5 weeks',why:"Backtracking solves combinatorial problems. Pattern recognition is what separates senior from mid-level engineers.",
+     concepts:['Backtracking template: choose → explore → unchoose','Permutations, combinations, subsets — with and without duplicates','N-Queens, Sudoku solver','Sliding window advanced: min window substring, constrained windows','Monotonic deque for sliding window maximum'],
+     exercises:['Word search (backtracking on grid)','Letter combinations of phone number','Combination sum I–III','Largest rectangle in histogram (monotonic stack)','Trapping rain water (two approaches: DP and stack)'],
+     resources:["NeetCode Backtracking playlist — YouTube","Take U Forward Sliding Window series — YouTube"]},
+    {n:10,t:'Competitive Patterns & Interview Mastery',time:'2 weeks',why:"Recognize pattern families on sight in under 3 minutes. This is what makes you pass any tier of interview.",
+     concepts:['Interval problems: merge intervals, insert interval, meeting rooms','Bit manipulation: XOR tricks, counting bits, power of two','Math: GCD (Euclidean), prime sieve, fast exponentiation','Two-heap pattern for median, segment trees (intro)','Mock interview simulation and time management'],
+     exercises:['Complete NeetCode Blind 75 — timed (45 min per problem max)','Do 5 mock interviews on Pramp or interviewing.io','Solve 3 LeetCode contest problems weekly for 2 weeks','Review every problem you got wrong — write the pattern in a notes file'],
+     resources:["NeetCode.io full roadmap — free","LeetCode Weekly Contest archive — practice contests","Pramp.com — free peer mock interviews","interviewing.io — free mock interviews with engineers"]}
+  ]},
+
+  {id:'sysdesign',num:'02',name:'System Design',desc:'Scalability, load balancing, caching, microservices, senior-level design interviews',time:'~12 weeks',prereq:'Networking (L1–5), Databases (L1–4), OS basics. Start Month 4.',
+   levels:[
+    {n:1,t:'Fundamentals: Scale & Estimation',time:'1 week',why:"Every system design answer starts with capacity estimation. This is table stakes for any design interview.",
+     concepts:['Horizontal vs vertical scaling — when to use each','Latency numbers every engineer should know (Brendan Gregg numbers)','Back-of-envelope estimation: QPS, storage, bandwidth','Single server → multi-tier architecture evolution','Stateful vs stateless services'],
+     exercises:['Estimate storage required for Instagram (photos per day × avg size × retention)','Estimate QPS for Twitter (users × tweets/day / seconds)','Draw a single-server web app and walk through scaling it step by step'],
+     resources:["ByteByteGo System Design playlist — YouTube (Alex Xu, free)","System Design Primer — github.com/donnemartin (free, very comprehensive)"]},
+    {n:2,t:'Load Balancing & Reverse Proxies',time:'1 week',why:"Load balancers are in every production system. Understanding them is mandatory.",
+     concepts:['Round robin, least connections, IP hash, least response time','Layer 4 (TCP) vs Layer 7 (HTTP) load balancing — when to use which','Nginx as reverse proxy — upstream blocks, proxy_pass','Health checks, passive vs active','Session persistence (sticky sessions) and its problems'],
+     exercises:['Set up Nginx as a load balancer for two Node.js servers on localhost','Simulate a sticky session scenario — observe what breaks when a node dies','Configure Nginx upstream with health checks and observe failover'],
+     resources:["Hussein Nasser Nginx playlist — YouTube","ByteByteGo Load Balancer video — YouTube"]},
+    {n:3,t:'Caching: Strategies & Patterns',time:'1 week',why:"Caching is the single biggest performance lever. Every backend engineer must know cache patterns cold.",
+     concepts:['Cache-aside (lazy loading) — most common pattern','Write-through, write-behind (write-back), read-through','Redis data structures: strings, hashes, sorted sets, lists, sets','CDN caching, edge caching, cache hierarchy','Cache invalidation: TTL, event-based, cache stampede prevention','Cache eviction policies: LRU, LFU, FIFO'],
+     exercises:['Implement Redis-backed rate limiter (sliding window algorithm)','Build a cache-aside layer in Node.js for a database query','Design a caching strategy for a Twitter-like news feed','Implement cache stampede prevention with a mutex/lock pattern'],
+     resources:["Redis University RU101 — free online course","ByteByteGo Caching strategies playlist — YouTube"]},
+    {n:4,t:'Databases in System Design',time:'1 week',why:"Choosing the right database is the most impactful system design decision you make.",
+     concepts:['SQL vs NoSQL: when to use which (not a simple answer)','Read replicas for read scaling, sharding for write scaling','Database per service pattern in microservices','Polyglot persistence — different DBs for different services','CAP tradeoffs per database (Postgres: CP, Cassandra: AP, etc.)'],
+     exercises:['Design data storage for a URL shortener (what DB? what schema?)','Design a leaderboard — sorted sets in Redis vs SQL window functions','On paper: design storage for Uber (rides, drivers, locations)'],
+     resources:["CMU 15-445 overview lecture — YouTube","System Design Primer Database section — github.com/donnemartin"]},
+    {n:5,t:'Message Queues & Async Processing',time:'1.5 weeks',why:"Decoupling via queues is how you build fault-tolerant, scalable systems.",
+     concepts:['Producer-consumer pattern — why async is better than sync for heavy work','Kafka: topics, partitions, offsets, consumer groups, ISR','RabbitMQ vs Kafka — routing vs streaming tradeoffs','Dead letter queues for poison messages','Idempotency — safe to process twice','At-most-once, at-least-once, exactly-once delivery semantics'],
+     exercises:['Set up Kafka locally with Docker Compose and build a simple event pipeline','Design an async order processing system (order placed → inventory → payment → notification)','Implement a retry mechanism with exponential backoff and DLQ'],
+     resources:["Stephane Maarek Kafka for Beginners — Udemy (look for coupon, often $10)","Hussein Nasser Kafka series — YouTube (free)","Confluent Kafka Fundamentals — free online"]},
+    {n:6,t:'Microservices & API Design',time:'2 weeks',why:"Most backend roles involve microservices. API design quality compounds — bad APIs live forever.",
+     concepts:['Service decomposition by business capability (DDD bounded contexts)','REST vs gRPC vs GraphQL — tradeoffs for different use cases','API Gateway: authentication, rate limiting, routing, transformation','Service discovery: client-side (Ribbon) vs server-side (Nginx/Consul)','Circuit breaker pattern: closed → open → half-open','API versioning strategies: URL path, headers, query params'],
+     exercises:['Decompose a monolith e-commerce app into services on paper (identify bounded contexts)','Design a REST API with versioning, cursor-based pagination, rate limiting headers','Implement circuit breaker in Node.js using opossum library','Build a simple API gateway with Nginx that routes to two services'],
+     resources:["Sam Newman Building Microservices — key chapter summaries on InfoQ (free)","ByteByteGo API Design video — YouTube","Hussein Nasser gRPC series — YouTube","microservices.io — Chris Richardson patterns catalog (free)"]},
+    {n:7,t:'Designing Real Systems I',time:'2 weeks',why:"Applying all concepts to real designs is what interviews actually test.",
+     concepts:['URL shortener design (hashing vs base62 encoding, collision handling)','Pastebin / code sharing service','Design a rate limiter (token bucket, sliding window, fixed window algorithms)','Design a web crawler (politeness, duplicate detection, frontier management)','Design a type-ahead / autocomplete system'],
+     exercises:['Fully design URL shortener — write a 3-page design doc with estimates, schema, API, scaling','Present your design out loud (record yourself — watch it back)','Implement the URL shortener end-to-end (Node.js + Postgres + Redis + Docker)'],
+     resources:["Grokking System Design Interview — summarized alternatives on GitHub","ByteByteGo System Design Interview book chapters summarized on YouTube","Exponent System Design YouTube channel — free mock interviews"]},
+    {n:8,t:'Designing Real Systems II',time:'2 weeks',why:"Complex systems require combining multiple patterns simultaneously. These are the most common interview questions.",
+     concepts:["Design Twitter/X timeline — fan-out on write vs fan-out on read tradeoffs","Design YouTube — video upload pipeline, adaptive bitrate streaming, CDN strategy","Design Uber/Lyft — location updates at scale, geospatial indexing, matching","Design a notification system — push vs pull, multi-channel, deduplication","Design a distributed cache (your own Redis-like system)"],
+     exercises:["Design Twitter's timeline for 100M users — full design doc with tradeoffs","Estimate and design a video streaming service at YouTube scale","Design a push notification system — discuss APNS, FCM, WebSocket tradeoffs"],
+     resources:["System Design Interview Vol 1 and 2 (Alex Xu) — key chapters free on YouTube","Exponent System Design mock interviews — YouTube","High Scalability blog — highscalability.com (real system case studies)"]},
+    {n:9,t:'Distributed Systems in System Design',time:'1.5 weeks',why:"Senior design interviews go deep on consistency, consensus, and failure handling.",
+     concepts:['Consistency models in design: strong vs eventual — when does it matter?','Distributed transactions: saga (choreography + orchestration), 2PC tradeoffs','Leader election in practice (etcd, ZooKeeper)','Designing for failure: bulkhead, timeout hierarchies, graceful degradation','Chaos engineering as a design validation practice'],
+     exercises:['Design a distributed lock service (how does Redlock work? What are its limitations?)','Design a distributed job scheduler (cron at scale)','Analyze a real postmortem — Discord, Cloudflare, and GitHub all publish these publicly'],
+     resources:["Martin Kleppmann DDIA companion talks — YouTube","ByteByteGo Distributed Systems series — YouTube","AWS Architecture Blog — aws.amazon.com/blogs/architecture (free)"]},
+    {n:10,t:'Production Systems & Observability',time:'1 week',why:"You cannot call yourself a senior engineer without understanding how systems fail and how you find it.",
+     concepts:['The three pillars: metrics (what), logs (why), traces (where)','Prometheus + Grafana — metrics collection and visualization','Distributed tracing with Jaeger / Zipkin / OpenTelemetry','SLOs, SLAs, error budgets — how Google runs production','On-call and incident response — runbooks, blameless postmortems','Alerting philosophy: symptom-based vs cause-based alerts'],
+     exercises:['Add Prometheus metrics to a Node.js app (custom counters, histograms)','Set up a Grafana dashboard with RED method (Rate, Errors, Duration)','Write a runbook for a simulated database outage scenario'],
+     resources:["Google SRE Book — free online at sre.google","Prometheus docs — prometheus.io/docs","OpenTelemetry getting started — opentelemetry.io/docs"]}
+  ]},
+
+  {id:'db',num:'03',name:'Database Engineering',desc:'PostgreSQL internals, indexing, transactions, query optimization, replication',time:'~12 weeks',prereq:'Basic SQL knowledge (you likely have this). Start Month 2 alongside Networking.',
+   levels:[
+    {n:1,t:'Relational Model & SQL Mastery',time:'1.5 weeks',why:"SQL is the most universal backend skill. Deep SQL mastery separates engineers at every level.",
+     concepts:['Relational model: relations, tuples, attributes, keys, constraints','JOINs: INNER, LEFT, RIGHT, FULL OUTER, CROSS, SELF — know when each applies','Aggregates: COUNT, SUM, AVG, MIN, MAX with GROUP BY and HAVING','Window functions: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, FIRST_VALUE','CTEs (WITH clauses) and recursive CTEs for hierarchical data','CASE expressions, COALESCE, NULLIF'],
+     exercises:['Complete SQLZoo and Mode Analytics SQL tutorial (free)','Solve 20 LeetCode SQL problems (medium difficulty)','Write a cohort retention analysis using CTEs + window functions','Write a recursive CTE to traverse a category tree'],
+     resources:["CMU 15-445 first 4 lectures — YouTube (free)","SQLZoo — sqlzoo.net (free, interactive)","Use The Index, Luke — use-the-index-luke.com (free book)","Mode Analytics SQL tutorial — mode.com/sql-tutorial (free)"]},
+    {n:2,t:'PostgreSQL Fundamentals',time:'1 week',why:"Postgres is the most feature-rich open source RDBMS. Understanding its architecture pays dividends for years.",
+     concepts:['Postgres process architecture: postmaster, backend processes, bgwriter, WAL writer','Shared memory: shared_buffers, WAL buffers, work_mem','Data types: JSONB (not JSON), arrays, ranges, UUID, ENUM','Table inheritance and declarative partitioning overview','psql CLI mastery: \\d, \\dt, \\di, \\x, COPY, \\timing, pg_dump'],
+     exercises:['Install Postgres locally, explore pg_catalog and information_schema','Model an e-commerce schema: users, products, orders, order_items with proper constraints','Query JSONB columns: operators ->, ->>, @>, #>','Use COPY for bulk data loading and compare to INSERT speed'],
+     resources:["Postgres official docs — postgresql.org/docs (read these, they are excellent)","Hussein Nasser Postgres fundamentals playlist — YouTube"]},
+    {n:3,t:'Indexing Deep Dive',time:'1.5 weeks',why:"Slow queries are the #1 production database problem. Understanding indexes at depth is how you fix them.",
+     concepts:['B-tree index internals: structure, splits, page fills, how Postgres traverses it','Hash, GiST, GIN, BRIN — what each is for','Composite indexes: column order matters (leftmost prefix rule)','Partial indexes: index WHERE condition','Covering indexes: INCLUDE columns to avoid heap fetches','Index bloat: dead tuples, REINDEX, VACUUM','EXPLAIN and EXPLAIN (ANALYZE, BUFFERS) — reading every line'],
+     exercises:['Take a slow query, add the right index, measure improvement with EXPLAIN ANALYZE before/after','Create a GIN index on a JSONB column and verify it\'s used','Simulate index bloat with many UPDATEs, run VACUUM ANALYZE, observe bloat reduction','Create a partial index on active users only and verify query plan uses it'],
+     resources:["Use The Index, Luke — full free book at use-the-index-luke.com","Postgres EXPLAIN docs — postgresql.org/docs/current/sql-explain.html","Hussein Nasser DB Indexing series — YouTube"]},
+    {n:4,t:'Transactions & ACID',time:'1.5 weeks',why:"Transaction bugs cause silent data corruption. Every backend engineer must understand this deeply and precisely.",
+     concepts:['ACID: Atomicity, Consistency, Isolation, Durability — concrete meaning of each','Isolation levels: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE','Read phenomena: dirty read, non-repeatable read, phantom read — which level prevents which','MVCC (Multi-Version Concurrency Control) in Postgres — how readers never block writers','Deadlocks: four Coffman conditions, detection (Postgres kills one), prevention patterns','Advisory locks for application-level locking'],
+     exercises:['Demonstrate each isolation level with two concurrent psql sessions','Observe a dirty read (requires READ UNCOMMITTED — use MySQL for this)','Induce a deadlock and observe Postgres log the kill','Implement a bank transfer with proper BEGIN/COMMIT and error handling'],
+     resources:["CMU 15-445 Concurrency Control lectures — YouTube","Postgres Transaction Isolation docs","Martin Kleppmann DDIA Chapter 7 (Transactions) — key concepts free on talks"]},
+    {n:5,t:'Query Optimization & Planner',time:'1.5 weeks',why:"Writing queries that work is table stakes. Writing queries that scale to millions of rows is seniority.",
+     concepts:['Postgres query planner: parse → rewrite → plan → execute','Cost model: random_page_cost, seq_page_cost, cpu_tuple_cost','Scan types: sequential, index, index-only, bitmap heap','Join strategies: nested loop, hash join, merge join — when Postgres picks each','Table statistics: pg_statistic, pg_stats, histogram bounds, ANALYZE','Query rewriting: avoid SELECT *, avoid functions on indexed columns in WHERE'],
+     exercises:['Optimize 5 deliberately slow queries using EXPLAIN ANALYZE output','Force a hash join vs nested loop with SET enable_hashjoin=off — compare cost','Create a materialized view and implement a refresh strategy for it','Use pg_stat_statements to find the top 5 slowest queries in a workload'],
+     resources:["Postgres EXPLAIN docs (read all of it)","pganalyze explain visualizer — free web tool at explain.dalibo.com","pgbadger log analyzer — GitHub (free)"]},
+    {n:6,t:'Replication & High Availability',time:'1.5 weeks',why:"Single-node Postgres does not belong in production. Replication is mandatory knowledge.",
+     concepts:['WAL (Write-Ahead Log): what it is, why it exists, how it enables replication','Streaming replication: primary → standby via WAL stream','Logical replication: row-level, selective table replication','Synchronous vs asynchronous replication — durability vs performance tradeoff','Patroni for automatic failover (industry standard HA tool)','PgBouncer connection pooling: transaction vs session vs statement mode'],
+     exercises:['Set up primary + replica with streaming replication using Docker Compose','Simulate a primary failure, manually promote standby with pg_ctl promote','Configure PgBouncer in front of Postgres and observe connection count impact'],
+     resources:["Postgres Streaming Replication docs","Hussein Nasser Postgres Replication videos — YouTube","Patroni GitHub repository docs"]},
+    {n:7,t:'Sharding & Partitioning',time:'1.5 weeks',why:"When a single node won\'t fit your data or throughput requirements, you need these techniques.",
+     concepts:['Declarative partitioning in Postgres: range, list, hash','Partition pruning: how Postgres skips irrelevant partitions automatically','Horizontal sharding strategies: range (hotspot risk), hash (even distribution), directory','Consistent hashing: why it minimizes reshuffling when nodes change','Citus extension: distributed Postgres with shards across workers','Challenges: cross-shard queries, distributed transactions, rebalancing'],
+     exercises:['Partition a large orders table by month, verify partition pruning in EXPLAIN','Add a new partition for next month (test your partition maintenance process)','Set up Citus locally with 2 workers using Docker Compose','Design a sharding strategy for a 10TB user table — document tradeoffs'],
+     resources:["Citus documentation — docs.citusdata.com (free)","Postgres Declarative Partitioning docs","Citus conference talks — YouTube (Citus Con recordings)"]},
+    {n:8,t:'NoSQL: When and Why',time:'1 week',why:"Knowing when NOT to use Postgres is as important as knowing how to use it.",
+     concepts:['Document stores: MongoDB data model, aggregation pipeline, indexes','Wide-column: Cassandra data model, partition key vs clustering key, no JOINs','Key-value: Redis data structures deep dive (sorted sets for leaderboards)','Time-series: TimescaleDB (Postgres extension) for metrics and events','Graph: Neo4j Cypher queries for relationship-heavy data'],
+     exercises:['Model a social graph (follow, follower, feed) in Neo4j vs Postgres — compare query complexity','Build a time-series metrics store with TimescaleDB, compare to plain Postgres table','Design a Cassandra schema for a messaging app — get partition key right'],
+     resources:["MongoDB University M001 and M121 — free online","TimescaleDB docs — docs.timescale.com (free)","Cassandra The Definitive Guide — free O'Reilly sample chapters"]},
+    {n:9,t:'Database Internals',time:'2 weeks',why:"This is what separates a database-fluent engineer from someone who just writes queries.",
+     concepts:['Storage engine: heap files, slotted pages (how rows are physically stored)','Buffer pool management: dirty pages, eviction, clock sweep algorithm in Postgres','WAL mechanics: LSN (Log Sequence Number), checkpoints, crash recovery sequence','B-tree vs LSM-tree: why RocksDB/LevelDB/Cassandra chose LSM for write-heavy workloads','Vacuum and dead tuples: MVCC creates garbage, autovacuum cleans it','Page-level locking vs row-level locking'],
+     exercises:['Install pageinspect extension, inspect a real Postgres heap page','Use pg_filedump to view raw data file bytes','Deliberately crash Postgres mid-transaction (kill -9) and observe WAL recovery on restart','Read about the MVCC bloat problem and simulate it with rapid UPDATE/DELETE cycles'],
+     resources:["CMU 15-445 full course — YouTube (Andy Pavlo — best DB course on the internet)","'Database Internals' by Alex Petrov — free chapter samples online","Postgres Internals by Hironobu Suzuki — free PDF at interdb.jp"]},
+    {n:10,t:'Performance Tuning & Production Ops',time:'1 week',why:"Production databases behave differently from dev. Tuning and monitoring is survival.",
+     concepts:['postgresql.conf key parameters: shared_buffers (25% RAM), work_mem, effective_cache_size, max_connections','Connection pooling at scale: why max_connections is expensive','Autovacuum tuning: when default settings are wrong (high write workloads)','pg_stat_statements: track query frequency, total time, mean time','pg_stat_activity: see running queries, identify blocking queries','Backup strategy: pg_dump, pg_basebackup, PITR (Point-in-Time Recovery)'],
+     exercises:['Tune a Postgres instance for a read-heavy workload vs a write-heavy workload — document parameter differences','Set up pg_stat_statements, run a workload, identify the top 5 slowest queries','Create an automated backup script and test restore to a new instance','Set up autovacuum to be more aggressive for a high-churn table'],
+     resources:["Postgres Performance Tuning — wiki.postgresql.org/wiki/Performance_Optimization","pganalyze free tier — pganalyze.com","Percona PostgreSQL blog — percona.com/blog"]}
+  ]},
+
+  {id:'dist',num:'04',name:'Distributed Systems',desc:'CAP theorem, consensus, replication, fault tolerance, papers',time:'~10 weeks',prereq:'Networking (L1–8), Databases (L1–6), OS (L1–4). Start Month 4–5.',
+   levels:[
+    {n:1,t:'Why Distributed Systems Are Hard',time:'1 week',why:"Understanding the fundamental problems prevents you from cargo-culting solutions.",
+     concepts:['The 8 fallacies of distributed computing (Peter Deutsch) — memorize these','Network partitions: partial failures are the norm, not the exception','Why clocks are unreliable across nodes (NTP drift, leap seconds)','The two generals problem — impossibility of guaranteed delivery','Failure modes: crash, omission, timing, Byzantine'],
+     exercises:['Read and write a 1-page summary of DDIA Chapter 8 (Trouble with Distributed Systems)','Simulate a network partition with Linux tc (traffic control) between two containers','Write a simple two-node chat program and observe what happens during a simulated partition'],
+     resources:["Martin Kleppmann DDIA book — Chapter 1 and 8 (check library/buy)","MIT 6.824 Distributed Systems Lecture 1 — YouTube (free)","Fallacies of Distributed Computing explained — arnon.me"]},
+    {n:2,t:'Consistency & CAP Theorem',time:'1 week',why:"Every database and storage system makes CAP tradeoffs. You must speak this language fluently.",
+     concepts:["CAP theorem: what it actually means, what 'partition tolerance' really means","The PACELC model — extends CAP with latency tradeoffs","Linearizability (strong consistency): reads reflect all prior writes","Sequential consistency, causal consistency, eventual consistency","Real-world examples: Postgres (CP), Cassandra (AP), DynamoDB (tunable)"],
+     exercises:['Experiment with Cassandra consistency levels: ONE, QUORUM, ALL — observe behavior','Demonstrate eventual consistency: write to replica, immediately read, observe stale data','Read the Amazon Dynamo paper (2007) — it is one of the most important papers in the field'],
+     resources:["Kyle Kingsbury (Jepsen) talks on distributed systems testing — YouTube","Martin Kleppmann talks on consistency — YouTube","Amazon Dynamo Paper — amazon.com (search 'Dynamo: Amazon's Highly Available Key-value Store')"]},
+    {n:3,t:'Replication Protocols',time:'1.5 weeks',why:"Replication is how you achieve both durability and availability in distributed systems.",
+     concepts:['Leader-follower (primary-replica) replication — sync vs async lag implications','Multi-leader replication: conflict detection and resolution strategies','Leaderless (Dynamo-style) replication: read repair, anti-entropy','Quorum reads and writes: R + W > N guarantees overlap','Replication lag and read-your-writes consistency guarantee'],
+     exercises:["Set up a 3-node Postgres streaming replication cluster with Docker Compose","Simulate replication lag by throttling network between primary and replica","Study how MongoDB replica sets elect a new primary (read the docs + watch the process)"],
+     resources:["DDIA Chapter 5 — Replication","MIT 6.824 Lecture 4 (Primary-Backup Replication) — YouTube"]},
+    {n:4,t:'Consensus: Raft & Paxos',time:'2 weeks',why:"Consensus is the hardest fundamental problem. Understanding Raft makes etcd, Kafka, and distributed databases click.",
+     concepts:["Raft algorithm: leader election (randomized timeouts), log replication, safety properties","Raft log: committed vs applied, log matching property","Paxos: conceptual understanding (prepare, promise, accept, accepted phases)","FLP impossibility theorem: consensus is impossible in async networks with even one failure","etcd and ZooKeeper as consensus services used in production"],
+     exercises:["Implement a simplified Raft log in Node.js or Go (just leader election + log append)","Run etcd locally, add/remove nodes, observe leader elections in logs","Read the Raft paper by Ongaro and Ousterhout — it was designed to be understandable"],
+     resources:["The Raft Paper — raft.github.io (free PDF + visualizations)","MIT 6.824 Lectures 5 and 6 on Raft — YouTube","Raft visualization — raft.github.io/raftscope"]},
+    {n:5,t:'Distributed Transactions',time:'1.5 weeks',why:"Cross-service transactions are where most distributed systems bugs live in production.",
+     concepts:["Two-phase commit (2PC): prepare phase, commit phase, coordinator failure problem","Saga pattern: sequence of local transactions with compensating transactions","Choreography (event-based saga) vs orchestration (central coordinator)","Distributed locking: Redlock algorithm (and why some disagree with it)","Idempotency keys: safe retry for at-least-once delivery"],
+     exercises:["Implement a saga orchestrator for order processing (order → inventory → payment → shipping)","Demonstrate 2PC coordinator crash scenario: system stuck until coordinator recovers","Implement an idempotent API endpoint using a deduplication table in Postgres"],
+     resources:["DDIA Chapter 9 — Consistency and Consensus","Microservices Patterns by Chris Richardson — saga chapter free online at microservices.io"]},
+    {n:6,t:'Distributed Storage Systems',time:'1.5 weeks',why:"Understanding how Cassandra, DynamoDB, and HDFS are built gives you the best intuitions for choosing them.",
+     concepts:["Consistent hashing with virtual nodes — why virtual nodes improve distribution","Gossip protocol: failure detection, membership propagation","Anti-entropy: Merkle trees for replica synchronization","GFS/HDFS architecture: master + chunkserver, replication, rack awareness","Amazon DynamoDB architecture: consistent hashing, vector clocks, eventual consistency"],
+     exercises:["Implement consistent hashing with virtual nodes in any language","Set up a 3-node Cassandra cluster with Docker, write and read data","Read the GFS paper (Google File System, 2003) — map every concept to modern equivalents"],
+     resources:["GFS Paper — static.googleusercontent.com","Cassandra The Definitive Guide — O'Reilly (free sample)","MIT 6.824 lectures on Spanner and DynamoDB — YouTube"]},
+    {n:7,t:'Distributed Messaging Deep Dive',time:'1 week',why:"Kafka is in every serious distributed system. Know it at the depth a staff engineer would.",
+     concepts:["Kafka internals: log segments, index files, in-sync replicas (ISR)","Exactly-once semantics: idempotent producers + transactional API","Consumer group rebalancing: eager vs cooperative (incremental) rebalance","Kafka Streams: stateful stream processing, KTable, joins","Comparison: Kafka (log-based) vs RabbitMQ (queue-based) vs NATS (pub-sub)"],
+     exercises:["Build an event sourcing system backed by Kafka (user actions as events)","Simulate consumer group rebalancing by adding/removing consumers","Implement a transactional Kafka producer that writes to two topics atomically"],
+     resources:["Confluent Kafka Fundamentals — free at confluent.io/training","Stephane Maarek Kafka Deep Dive series — YouTube","Kafka: The Definitive Guide — free at confluent.io"]},
+    {n:8,t:'Time, Clocks & Event Ordering',time:'1 week',why:"Ordering events correctly across nodes is subtler than most engineers realize — until they hit a bug.",
+     concepts:["Physical clocks: NTP, PTP, clock skew (can go backward), monotonic clocks","Lamport timestamps: happens-before relationship, logical clocks","Vector clocks: capture causal relationships between events on different nodes","Hybrid Logical Clocks (HLC): combine physical and logical time","TrueTime (Google Spanner): atomic clocks + GPS, bounded uncertainty"],
+     exercises:["Implement Lamport timestamps for a 3-node message passing simulation","Read the Spanner paper — focus on TrueTime and external consistency","Demonstrate clock skew causing ordering bugs with two nodes using slightly different times"],
+     resources:["DDIA Chapter 8 — clocks and time section","Google Spanner Paper — research.google","Martin Kleppmann talks on time and order — YouTube"]},
+    {n:9,t:'Observability in Distributed Systems',time:'1 week',why:"A distributed system you cannot observe is not a system you can operate in production.",
+     concepts:["Distributed tracing: trace context propagation, spans, parent-child relationships","W3C TraceContext standard for interoperability","Correlation IDs: injecting and propagating across service boundaries","High-cardinality metrics: why Prometheus struggles, why Honeycomb exists","Sampling strategies: head-based, tail-based, adaptive sampling","Chaos engineering: GameDay, fault injection, steady-state hypothesis"],
+     exercises:["Instrument a 3-service app with OpenTelemetry and visualize traces in Jaeger","Trace a single request through all 3 services, including database calls","Inject a random latency fault using a proxy and observe trace timing"],
+     resources:["OpenTelemetry docs — opentelemetry.io/docs (free)","Jaeger tracing — jaegertracing.io (free, open source)","Chaos Engineering book — O'Reilly (free chapter at principlesofchaos.org)"]},
+    {n:10,t:'Research Papers & Case Studies',time:'1.5 weeks',why:"Reading how real systems at scale were designed gives you the best intuitions money cannot buy.",
+     concepts:["Google Bigtable: column-family model, SSTable, memtable, compaction","Facebook's TAO: social graph at scale, look-aside cache, leader-follower","Amazon Aurora: log is the database, quorum writes across 6 copies","Meta's Scuba: columnar in-memory analytics at Facebook scale","Discord's migration from MongoDB to ScyllaDB — real engineering blog post"],
+     exercises:["Read one paper per week, write a 1-page summary: what problem, what solution, what tradeoffs","Reproduce Bigtable's key architecture with Postgres + Redis (simplified)","Read Discord engineering blog on database migrations — find the blog post"],
+     resources:["Papers We Love — paperswelove.org (curated list)","Google Research papers — research.google","High Scalability blog — highscalability.com (real engineering case studies)"]}
+  ]},
+
+  {id:'cloud',num:'05',name:'Cloud Engineering (AWS)',desc:'EC2 to EKS, IAM, VPC, serverless, IaC, multi-region',time:'~10 weeks',prereq:'Networking (L1–4), Docker basics. Start Month 5–6.',
+   levels:[
+    {n:1,t:'IAM & AWS Foundations',time:'1.5 weeks',why:"You cannot do anything in AWS safely without understanding IAM. Security is the foundation.",
+     concepts:['IAM: users, groups, roles, policies, trust relationships — the exact difference matters','Principle of least privilege in practice — never use root, never use AdministratorAccess','AWS Organizations, SCPs (Service Control Policies) for multi-account','CloudTrail for API audit logging, AWS Config for resource compliance','AWS CLI setup, credential files, named profiles, assume-role workflows'],
+     exercises:['Create an IAM role for an EC2 instance to access S3 (no hardcoded credentials)','Write a least-privilege policy JSON for a Lambda that reads from one DynamoDB table','Set up MFA on your root account, create an admin IAM user — never use root again'],
+     resources:["AWS free tier — aws.amazon.com (create an account)","FreeCodeCamp AWS Certified Developer course — YouTube (free, 13 hrs)","AWS IAM documentation — very thorough and free"]},
+    {n:2,t:'Compute: EC2 & Lambda',time:'1.5 weeks',why:"EC2 and Lambda are the two ends of the compute spectrum. Know both deeply.",
+     concepts:['EC2 instance types: compute (C), memory (R), general (M), storage (I) — when to use each','Pricing: on-demand vs reserved vs spot vs savings plans','AMIs, user data scripts for bootstrapping, instance metadata service','Auto Scaling Groups (ASG): launch templates, scaling policies, cooldown periods','Lambda: invocation models (sync, async, event source mapping)','Lambda cold starts, provisioned concurrency, reserved concurrency, memory/CPU tradeoff'],
+     exercises:["Deploy a Node.js app on EC2 manually, then automate with user data script","Add an Auto Scaling Group with CPU-based scaling policy, load test it","Build and deploy a Lambda function triggered by SQS (async processing pattern)","Compare Lambda vs EC2 costs for your specific workload using the AWS calculator"],
+     resources:["AWS EC2 User Guide — docs.aws.amazon.com","Yan Cui Lambda blog posts and talks — free at theburningmonk.com"]},
+    {n:3,t:'VPC Deep Dive',time:'2 weeks',why:"The VPC is the foundation of every AWS deployment. Network mistakes are security disasters.",
+     concepts:['VPC CIDR planning: pick non-overlapping ranges for peering/VPN','Subnets: public (IGW route), private (NAT route), isolated (no internet)','Internet Gateway, NAT Gateway (cost aware!), Egress-Only IGW','Security Groups: stateful, per-resource firewall rules','NACLs: stateless, per-subnet, numbered rules, deny requires explicit rule','VPC Peering, VPC Endpoints (Interface: PrivateLink, Gateway: S3/DynamoDB)','Transit Gateway for hub-spoke multi-VPC architecture'],
+     exercises:["Build a 3-tier VPC from scratch without the wizard: VPC + 3 public + 3 private subnets across 3 AZs","Deploy an app in private subnet, expose via ALB in public subnet","Set up VPC peering between two VPCs, verify routing","Replace NAT Gateway with VPC endpoint for S3 (cost saving exercise)"],
+     resources:["AWS VPC User Guide — docs.aws.amazon.com","Adrian Cantrill AWS SAA course VPC sections — YouTube (first few free)"]},
+    {n:4,t:'Storage: S3, EBS & EFS',time:'1 week',why:"Every application stores data. S3 is the world's most-used object store — understand it completely.",
+     concepts:['S3 storage classes: Standard, IA, Glacier, Glacier Deep Archive — transition costs','S3 lifecycle policies: automate transitions and expiration','S3 versioning, object lock (WORM), MFA delete','S3 presigned URLs for secure, time-limited direct uploads from clients','Bucket policies vs ACLs vs S3 Block Public Access — use bucket policies','EBS volume types: gp3 (baseline IOPS + adjustable), io2 for databases','EFS: multi-AZ shared NFS, performance modes'],
+     exercises:["Build an image upload service: client gets presigned URL from backend, uploads directly to S3","Set up S3 lifecycle: move to IA after 30 days, Glacier after 90, delete after 365","Benchmark EBS gp2 vs gp3 IOPS with fio, then tune gp3 IOPS independently"],
+     resources:["AWS S3 Developer Guide","Stephane Maarek S3 deep dive — YouTube (free)"]},
+    {n:5,t:'Databases on AWS',time:'1.5 weeks',why:"RDS, Aurora, DynamoDB — the right database choice is the most impactful architectural decision.",
+     concepts:['RDS: Multi-AZ (synchronous HA) vs read replicas (async read scaling) — not the same','Aurora: shared distributed storage, 6-way replication, Aurora Serverless v2','DynamoDB: partition key hash distribution, sort key for range queries','DynamoDB GSIs (Global Secondary Index) and LSIs — when each applies','DynamoDB Streams for CDC (change data capture) and triggers','ElastiCache: Redis on AWS — same Redis, managed operations'],
+     exercises:["Set up RDS Postgres with Multi-AZ, simulate AZ failure and observe failover time","Design a DynamoDB table for a leaderboard using a GSI","Build a DynamoDB single-table design for an e-commerce app — practice the access patterns","Use DynamoDB Streams + Lambda to replicate changes to a search index"],
+     resources:["AWS DynamoDB Developer Guide","Rick Houlihan DynamoDB Advanced Design Patterns — re:Invent talk on YouTube (essential)"]},
+    {n:6,t:'Containers: ECS & EKS',time:'2 weeks',why:"Every serious backend deployment is containerized. ECS and EKS are the AWS-native ways to run them.",
+     concepts:['ECS: task definitions (like Docker Compose for ECS), services, Fargate vs EC2 launch types','ECR for private container registry — image scanning, lifecycle policies','ECS service discovery with AWS Cloud Map','EKS: managed control plane, managed node groups, Fargate profiles for serverless pods','ALB Ingress Controller: maps K8s Ingress to ALB','App Mesh: AWS service mesh based on Envoy (understand concept)'],
+     exercises:["Deploy a multi-container app (app + Redis) on ECS Fargate","Set up ECR, build and push image in a CI pipeline","Set up EKS cluster with eksctl, deploy a service, expose with ALB Ingress","Configure horizontal pod autoscaler in EKS with custom CloudWatch metrics"],
+     resources:["AWS ECS Workshop — workshops.aws (free, hands-on)","AWS EKS Workshop — eksworkshop.com (free, hands-on)"]},
+    {n:7,t:'Serverless Architecture',time:'1.5 weeks',why:"Serverless is the fastest way to deploy and cheapest at low/bursty scale.",
+     concepts:['API Gateway: REST API vs HTTP API (cheaper, less features) vs WebSocket API','Lambda authorizers: JWT validation, custom auth logic','Step Functions: Standard (at-least-once, durable) vs Express (at-most-once, fast)','EventBridge: event bus, rules, targets — the backbone of event-driven AWS','SNS + SQS fan-out pattern: one SNS topic → multiple SQS queues','SAM (Serverless Application Model) vs Serverless Framework vs CDK'],
+     exercises:["Build a serverless REST API: API Gateway → Lambda → DynamoDB (classic serverless trio)","Implement a saga with Step Functions: order processing workflow with compensating transactions","Build an event-driven pipeline: EventBridge rule → Lambda → SQS → another Lambda"],
+     resources:["AWS Serverless Workshop — workshops.aws (free)","Yan Cui Production-Ready Serverless content — free blog posts and YouTube"]},
+    {n:8,t:'Infrastructure as Code: CDK & Terraform',time:'1.5 weeks',why:"Clicking in the console doesn't scale and can't be code reviewed. IaC is non-negotiable at senior level.",
+     concepts:['AWS CDK: constructs (L1 raw CFN, L2 sensible defaults, L3 patterns), stacks, apps','CDK Pipelines: self-mutating pipeline, stages, wave deployments','Terraform: HCL syntax, providers, state file, state locking','Terraform modules: reusable infrastructure components','Drift detection: config vs reality','CDK vs Terraform: CDK for AWS-only teams, Terraform for multi-cloud'],
+     exercises:["Rewrite your ECS deployment entirely in CDK — no console clicks","Set up a CDK pipeline that automatically deploys on git push to main","Write a Terraform module for a 3-tier VPC that can be reused across environments"],
+     resources:["AWS CDK Workshop — cdkworkshop.com (free, step by step)","HashiCorp Terraform tutorials — developer.hashicorp.com (free)","CDK Patterns — cdkpatterns.com (free examples)"]},
+    {n:9,t:'Observability & Security on AWS',time:'1 week',why:"Production means monitoring. Security means staying employed.",
+     concepts:['CloudWatch: custom metrics, log groups/streams, Metric Filters, alarms, dashboards','X-Ray: distributed tracing for Lambda and ECS services — sampling rules','AWS Config: record and evaluate resource configurations','Security Hub: aggregated security findings across services','GuardDuty: threat detection (unusual API calls, crypto mining, data exfiltration patterns)','Cost Explorer, Budgets, Trusted Advisor for cost governance'],
+     exercises:["Set up CloudWatch dashboard with RED method metrics for an ECS service","Enable GuardDuty, review existing findings, understand what each finding type means","Set up AWS Budget alert at 80% and 100% of monthly limit","Create a CloudWatch alarm that pages when error rate > 1%"],
+     resources:["AWS CloudWatch docs","AWS Security Best Practices whitepaper — free PDF at aws.amazon.com/whitepapers"]},
+    {n:10,t:'Multi-Region & Cost Optimization',time:'1 week',why:"Senior cloud engineers design for global resilience and proactively manage costs.",
+     concepts:['Active-active vs active-passive multi-region: RTO/RPO tradeoffs','Route 53 routing policies: latency (performance), failover (HA), weighted (canary), geolocation','Global Accelerator: anycast IPs for consistent global performance','Reserved Instances vs Savings Plans (more flexible) vs Spot — how to combine','FinOps: tagging strategy, chargeback, rightsizing, Compute Optimizer'],
+     exercises:["Design a multi-region architecture for a critical API: what replicates? what fails over?","Set up Route 53 latency-based routing between us-east-1 and ap-south-1","Calculate 1-year cost savings by converting your EC2 on-demand to Reserved Instances"],
+     resources:["AWS Well-Architected Framework — free whitepaper (read the Reliability and Cost pillars)","AWS re:Invent FinOps talks — YouTube (search 'AWS re:Invent cost optimization')","The FinOps Foundation — finops.org"]}
+  ]},
+
+  {id:'docker',num:'06',name:'Docker & Kubernetes',desc:'Containers, orchestration, Helm, GitOps, production K8s',time:'~8 weeks',prereq:'Linux/OS basics, Networking basics. Start Month 3.',
+   levels:[
+    {n:1,t:'Docker Fundamentals',time:'1 week',why:"Containers are the unit of deployment in modern backend systems. This is table stakes.",
+     concepts:['Linux namespaces (pid, net, mnt, uts, ipc) and cgroups — what containers actually are','Dockerfile: FROM, RUN, COPY, ADD, CMD vs ENTRYPOINT, EXPOSE, ENV','Image layers: how layer caching works and how to optimize build time','docker build, run, ps, exec, logs, inspect, rm, rmi commands','Docker Hub, image tagging conventions (semver)'],
+     exercises:["Dockerize your Node.js/Express app — single stage first","Build a multi-stage Dockerfile: build stage (npm install + build) → runtime stage (copy dist only)","Tag and push to Docker Hub, pull on a different machine and run it"],
+     resources:["Docker official Getting Started — docs.docker.com/get-started","TechWorld with Nana Docker full course — YouTube (free, 3 hrs)"]},
+    {n:2,t:'Networking & Volumes',time:'1 week',why:"Containers need to talk to each other and persist data across restarts.",
+     concepts:['Docker networks: bridge (default, containers on same host), host, none, overlay (swarm)','Container DNS: containers on custom networks resolve each other by name','Port mapping: -p host:container — when to use vs host networking','Bind mounts (host path) vs named volumes (Docker managed) vs tmpfs','Volume drivers for cloud storage (AWS EFS, etc.)'],
+     exercises:["Connect a Node.js container to a Postgres container on a custom bridge network","Use the container name as the hostname in the connection string","Set up a named volume for Postgres data, delete the container, recreate it, verify data persists","Use Docker secrets for database credentials (swarm mode secret or env file)"],
+     resources:["Docker networking docs — docs.docker.com/network","TechWorld with Nana Docker volumes video — YouTube"]},
+    {n:3,t:'Docker Compose',time:'1 week',why:"Docker Compose is how you define and run multi-service apps locally and in CI pipelines.",
+     concepts:['docker-compose.yml: version, services, volumes, networks structure','depends_on vs healthcheck-based startup ordering','Environment variables: .env files, variable substitution','Compose profiles for optional services (e.g. load test profile)','docker-compose override files for environment-specific config'],
+     exercises:["Write a Compose file for: app + Postgres + Redis + Nginx with health checks","Add health checks so the app container waits for Postgres to be accepting connections","Create compose.override.yml for dev (mount source code, enable debug) vs prod configuration"],
+     resources:["Docker Compose docs — docs.docker.com/compose","TechWorld with Nana Docker Compose tutorial — YouTube"]},
+    {n:4,t:'Kubernetes Fundamentals',time:'2 weeks',why:"Kubernetes is the operating system of the cloud. Every production container workload runs on it.",
+     concepts:['Kubernetes architecture: control plane (API server, etcd, scheduler, controller manager) + nodes (kubelet, kube-proxy)','Pods: smallest deployable unit, why co-located containers share network/IPC','ReplicaSets and Deployments: rolling updates, rollback, revision history','Services: ClusterIP (internal), NodePort (host port), LoadBalancer (cloud LB)','ConfigMaps for config, Secrets for sensitive data (base64 encoded, not encrypted at rest by default)','Namespaces: logical isolation, resource quotas'],
+     exercises:["Deploy your app on minikube, scale it to 3 replicas","Perform a rolling update, observe zero downtime, then roll back","Expose a Service, access it via minikube tunnel","Create a ConfigMap for app config, mount it as environment variables and as a volume"],
+     resources:["TechWorld with Nana Kubernetes full course — YouTube (free, best K8s intro)","Kubernetes official tutorials — kubernetes.io/docs/tutorials"]},
+    {n:5,t:'K8s Networking & Storage',time:'1.5 weeks',why:"K8s networking is where most engineers get stuck. Understanding it prevents hours of debugging.",
+     concepts:['Pod networking: every pod gets a unique IP, CNI plugin implements this (Calico, Flannel, Cilium)','kube-proxy: iptables/IPVS rules for Service IP → Pod IP translation','Ingress resource: HTTP routing rules','Ingress controllers: Nginx Ingress (most common), Traefik, AWS ALB Ingress','TLS termination at Ingress with cert-manager + Let\'s Encrypt','PersistentVolumes (cluster resource) vs PersistentVolumeClaims (namespace request)','StorageClasses: dynamic provisioning of PVs','StatefulSets for ordered, stable pod identity (databases in K8s)'],
+     exercises:["Set up Nginx Ingress on minikube, route two services on different paths","Add TLS with a self-signed cert (real cert-manager in next level)","Create a StatefulSet for Postgres with a PVC, verify data persists across pod restart","Write a NetworkPolicy that allows only specific pod-to-pod traffic"],
+     resources:["TechWorld with Nana K8s Networking and Ingress — YouTube","Kubernetes Storage docs — kubernetes.io/docs/concepts/storage"]},
+    {n:6,t:'Helm & GitOps',time:'1 week',why:"You package K8s apps with Helm. GitOps is how you deploy them continuously and safely.",
+     concepts:["Helm charts: Chart.yaml, templates, values.yaml, _helpers.tpl","Template functions: toYaml, include, required, default","Helm release lifecycle: install, upgrade, rollback, uninstall","Chart repositories and OCI registry support","Kustomize: overlay-based alternative to Helm templates","ArgoCD: GitOps operator — watches Git, syncs to K8s, auto-heals drift"],
+     exercises:["Package your app as a Helm chart with configurable replicas, image tag, ingress","Deploy Prometheus + Grafana with kube-prometheus-stack Helm chart","Set up ArgoCD, connect to your Git repo, deploy your Helm chart via GitOps"],
+     resources:["Helm docs — helm.sh/docs","TechWorld with Nana Helm full course — YouTube (free)","ArgoCD getting started docs — argo-cd.readthedocs.io"]},
+    {n:7,t:'K8s Security',time:'1 week',why:"K8s security misconfigurations appear in almost every breach. Know this before going to production.",
+     concepts:['RBAC: Roles (namespace), ClusterRoles (cluster-wide), RoleBindings, ClusterRoleBindings','Service accounts: why pods should have dedicated least-privilege service accounts','Pod Security Standards: Privileged, Baseline, Restricted profiles','Network Policies for zero-trust: default deny all, then allow specific flows','Secrets management: external secrets with HashiCorp Vault or AWS Secrets Manager','Image security: never use latest tag, scan images in CI, use distroless base images'],
+     exercises:["Audit a deployment's RBAC — can the pod service account do anything it shouldn't?","Set up HashiCorp Vault with Kubernetes auth, inject secrets as env vars","Implement a default-deny NetworkPolicy in a namespace, then add specific allow rules","Set up Falco for runtime security alerting (detects exec into containers, file writes, etc.)"],
+     resources:["Kubernetes RBAC docs","HashiCorp Vault Kubernetes integration guide — free","Falco docs — falco.org"]},
+    {n:8,t:'Observability in K8s',time:'1 week',why:"K8s clusters are opaque without the right tooling. This stack is the industry standard.",
+     concepts:['kube-prometheus-stack: Prometheus Operator, Grafana, Alertmanager in one Helm chart','ServiceMonitors and PodMonitors: how Prometheus discovers targets in K8s','Pre-built Grafana dashboards for K8s: node exporter, namespace, pod, container metrics','Loki for log aggregation: Promtail DaemonSet → Loki → Grafana','Distributed tracing with Jaeger or Tempo on K8s','K8s events as operational data: kubectl get events --watch'],
+     exercises:["Deploy kube-prometheus-stack with Helm, verify all targets are UP in Prometheus","Create a custom Grafana dashboard for your app's business metrics (requests, latency, errors)","Deploy Loki + Promtail, query logs from all pods of a service in Grafana","Instrument a Node.js service with OpenTelemetry and visualize traces in Jaeger on K8s"],
+     resources:["kube-prometheus-stack Helm chart docs — GitHub","Grafana Labs K8s monitoring tutorials — grafana.com/docs (free)"]},
+    {n:9,t:'Production K8s: Autoscaling & Cost',time:'1.5 weeks',why:"Dev K8s and production K8s are different animals. This is what you need for real workloads.",
+     concepts:['HPA: CPU and memory scaling (basic), custom metrics via Prometheus Adapter','KEDA: event-driven autoscaling — scale on Kafka lag, SQS depth, custom metrics','VPA: right-size pod requests/limits (use in recommendation mode first!)','Cluster Autoscaler: scale node groups based on pending pods','Pod Disruption Budgets (PDB): guarantee minimum available pods during maintenance','Taints, tolerations, node affinity for workload placement (databases on SSDs, etc.)'],
+     exercises:["Set up HPA triggered by custom Prometheus metrics (requests per second)","Deploy KEDA, scale a consumer deployment based on Kafka consumer lag","Set up Cluster Autoscaler on EKS, observe nodes scale up under load","Write a PDB for a critical service to ensure 2 pods are always available"],
+     resources:["Kubernetes autoscaling docs — kubernetes.io","KEDA docs — keda.sh","Cluster Autoscaler GitHub — kubernetes/autoscaler"]},
+    {n:10,t:'Service Mesh & eBPF Networking',time:'1 week',why:"Service meshes solve hard problems: mTLS everywhere, traffic shaping, canary deployments at the network level.",
+     concepts:['Istio architecture: Istiod (control plane) + Envoy sidecars (data plane)','mTLS: automatic certificate rotation, zero-trust service-to-service auth','Traffic management: VirtualService (routing rules), DestinationRule (circuit breaker, pool ejection)','Canary deployments and A/B testing with Istio weight-based routing','Linkerd as a lighter, simpler alternative to Istio','eBPF-based networking: Cilium — removes iptables, enables L7 policy without sidecars'],
+     exercises:["Install Istio on a local cluster, verify mTLS is active between all services","Implement a canary deployment: 10% traffic to v2, verify, then shift 100%","Replace Nginx Ingress with Istio Gateway, compare resource usage","Install Cilium, enable Hubble for network flow visibility"],
+     resources:["Istio docs — istio.io/latest/docs","Linkerd docs — linkerd.io/docs","Cilium docs — docs.cilium.io","TechWorld with Nana Istio video — YouTube"]}
+  ]},
+
+  {id:'net',num:'07',name:'Networking',desc:'OSI, TCP/IP, DNS, TLS, HTTP/2, HTTP/3, load balancers',time:'~6 weeks',prereq:'None. Start Month 1 — this is your first foundational domain.',
+   levels:[
+    {n:1,t:'OSI Model & Physical/Data Link',time:'0.5 weeks',why:"The OSI model is the shared vocabulary of networking. Without it, every conversation is imprecise.",
+     concepts:['7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application','MAC addresses: 48-bit hardware addresses, OUI prefix','ARP (Address Resolution Protocol): IP → MAC resolution','Ethernet frames: preamble, destination/source MAC, EtherType, payload, FCS','Switches vs hubs: switches learn MAC tables, hubs broadcast everything'],
+     exercises:["Use Wireshark to capture ARP packets on your local network (filter: arp)","Identify each OSI layer in a captured HTTP request in Wireshark","Find the MAC address of your default gateway using arp -a"],
+     resources:["Professor Messer Network+ course — YouTube (free, very clear)","Practical Networking YouTube channel — visual explanations"]},
+    {n:2,t:'IP Addressing & Routing',time:'1 week',why:"IP addressing and routing are the backbone of every network. Subnetting is a basic skill for cloud engineers.",
+     concepts:['IPv4: 32-bit addresses, dotted-decimal notation, classes (historical context)','CIDR notation: /24 = 256 addresses, /16 = 65536 — calculate instantly','Subnetting: network address, broadcast, usable hosts, subnet mask','Private address ranges: 10.x.x.x, 172.16–31.x.x, 192.168.x.x','IPv6: 128-bit, why it matters now, dual-stack deployments','Routing tables: destination + mask + gateway + interface + metric'],
+     exercises:["Subnet a /24 into 8 equal subnets by hand — do this until it's automatic","Configure static routes on Linux with ip route add","Draw the routing table for a 3-tier VPC (public/private subnets, IGW, NAT)"],
+     resources:["Subnetting.net — interactive subnetting practice (free)","NetworkChuck IP addressing playlist — YouTube"]},
+    {n:3,t:'TCP & UDP Deep Dive',time:'1 week',why:"TCP is the reliability layer of the internet. Every backend engineer must understand it completely.",
+     concepts:['TCP 3-way handshake: SYN → SYN-ACK → ACK (and why each step)','TCP teardown: FIN/ACK, half-close, TIME_WAIT state (2MSL, why it exists)','TCP flow control: receiver advertises window size','TCP congestion control: slow start, congestion avoidance, fast retransmit (Reno, CUBIC, BBR)','Nagle algorithm: coalesces small packets (can hurt real-time apps — TCP_NODELAY)','UDP: no connection, no reliability, no order — why DNS and video use it'],
+     exercises:["Use tcpdump to capture and annotate a complete TCP handshake","Simulate packet loss with tc netem and observe TCP retransmission in Wireshark","Write a raw TCP echo server in Node.js using net module directly","Measure the impact of TCP_NODELAY on a simple request-response latency benchmark"],
+     resources:["Hussein Nasser TCP/IP fundamentals playlist — YouTube","Cloudflare Learning Center — cloudflare.com/learning (excellent free articles)"]},
+    {n:4,t:'DNS & HTTP/1.1',time:'1 week',why:"Every user request starts with DNS and ends with HTTP. Know every step in between.",
+     concepts:['DNS resolution chain: stub → recursive resolver → root → TLD → authoritative','DNS record types: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), TXT (verification), NS, SOA','DNS TTL: caching and propagation delay implications','HTTP/1.1: request/response structure, methods, status codes, headers in depth','Keep-alive: persistent connections, connection reuse','Content negotiation: Accept, Content-Type, charset headers'],
+     exercises:["Trace a full DNS lookup with dig +trace google.com","Observe DNS caching by running dig twice and checking query time","Build a simple HTTP/1.1 server from raw TCP sockets (no framework) — understand the protocol","Set up a local DNS override in /etc/hosts for testing"],
+     resources:["How DNS Works — howdns.works (visual, free)","Hussein Nasser HTTP series — YouTube"]},
+    {n:5,t:'TLS & Security Protocols',time:'1 week',why:"TLS is how you keep data confidential in transit. Misconfigurations are common and consequential.",
+     concepts:['TLS 1.2 handshake: ClientHello, ServerHello, Certificate, ServerHelloDone, pre-master secret, ChangeCipherSpec','TLS 1.3: 1-RTT (and 0-RTT), removed weak cipher suites, forward secrecy mandatory','Certificate chain: leaf cert → intermediate CA → root CA','Certificate transparency logs','mTLS: both client and server present certificates (used in service meshes)','HSTS, OCSP stapling, certificate pinning'],
+     exercises:["Generate a self-signed cert chain (CA + server cert) with OpenSSL","Set up Nginx with TLS, inspect the handshake in Wireshark to see each step","Implement mTLS between two Node.js services — use the generated certs","Use testssl.sh to audit the TLS configuration of any public server"],
+     resources:["TLS 1.3 deep dive — blog.cloudflare.com","OpenSSL Cookbook — free at feistyduck.com"]},
+    {n:6,t:'HTTP/2, HTTP/3 & WebSockets',time:'0.5 weeks',why:"Modern backends serve HTTP/2. Real-time apps use WebSockets. Know both at the protocol level.",
+     concepts:['HTTP/2: binary framing, multiplexing (multiple streams on one TCP connection), header compression (HPACK)','HTTP/2 server push (mostly deprecated in practice)','HTTP/3: QUIC protocol (UDP-based), 0-RTT connection establishment, connection migration','WebSockets: HTTP upgrade handshake, frames (text, binary, ping/pong, close)','SSE (Server-Sent Events): one-way server push, works over HTTP/1.1, auto-reconnect'],
+     exercises:["Enable HTTP/2 on Nginx, verify with curl --http2 and compare headers","Build a WebSocket chat server in Node.js with rooms","Use h2load to compare throughput HTTP/1.1 vs HTTP/2 under concurrency","Implement SSE for real-time dashboard updates"],
+     resources:["Hussein Nasser HTTP/2 deep dive — YouTube","Cloudflare HTTP/3 and QUIC explanation — blog.cloudflare.com"]},
+    {n:7,t:'Load Balancers & Proxies',time:'0.5 weeks',why:"Load balancers are the front door of every production system.",
+     concepts:['HAProxy: ACL-based routing, frontend/backend/server blocks, stats page','Nginx upstream: weight, max_fails, fail_timeout, backup','Layer 4 vs Layer 7 proxying: TCP passthrough vs HTTP termination and reinitiation','Sticky sessions: IP hash (not great), cookie-based (better)','Health checks: passive (error rate) vs active (probe endpoint)'],
+     exercises:["Configure HAProxy with health checks for two backends, observe failover","Implement rate limiting at Nginx level (limit_req_zone, limit_req)","Set up Nginx reverse proxy with caching (proxy_cache, proxy_cache_valid)"],
+     resources:["HAProxy docs — haproxy.org/documentation","Hussein Nasser Nginx and HAProxy playlists — YouTube"]},
+    {n:8,t:'Network Troubleshooting',time:'0.5 weeks',why:"When production is down at 3am, these tools are your hands. Practice them until they're automatic.",
+     concepts:['ping: ICMP echo, RTT measurement, packet loss','traceroute/tracepath: hop-by-hop RTT, identify where latency lives','mtr: combination of ping + traceroute, continuous monitoring','netstat/ss: socket states, listening ports, connection counts per state','lsof: which process holds which file descriptor / socket','tcpdump: filter syntax (host, port, tcp, udp, and/or/not)','nmap: port scanning, service version detection, OS detection'],
+     exercises:["Diagnose a simulated connectivity issue using only CLI tools (no GUI)","Capture and fully annotate an HTTPS request in tcpdump (TLS encrypted but see structure)","Find all processes listening on ports above 1024 on your machine"],
+     resources:["Julia Evans Networking Zines — jvns.ca (free, excellent)","Linux Performance — brendangregg.com/linuxperf.html (free tools reference)"]},
+    {n:9,t:'gRPC & Service Networking',time:'0.5 weeks',why:"Modern microservices communicate via gRPC. Understanding the protocol makes debugging much easier.",
+     concepts:['Protocol Buffers: .proto files, field numbers, backward/forward compatibility rules','gRPC service types: unary, server streaming, client streaming, bidirectional streaming','gRPC error codes vs HTTP status codes','gRPC interceptors (like middleware) for logging, auth, retry','Envoy proxy xDS API: how Istio/service meshes configure Envoy at runtime'],
+     exercises:["Define a .proto file, generate code, build a gRPC service in Node.js","Add gRPC health checking (grpc.health.v1 protocol)","Trace a gRPC call through an Envoy sidecar proxy"],
+     resources:["gRPC documentation — grpc.io (free)","Hussein Nasser gRPC series — YouTube"]},
+    {n:10,t:'Networking at Scale & eBPF',time:'0.5 weeks',why:"Understanding how hyperscalers run networks gives context to every architectural decision.",
+     concepts:['BGP at internet scale: how large networks exchange routing information','Anycast routing: same IP advertised from multiple locations (how Cloudflare/CDNs work)','ECMP (Equal Cost Multi-Path): load balance across multiple BGP paths','eBPF: kernel-level programmable networking, packet processing, observability','XDP (eXpress Data Path): process packets before kernel network stack','DPDK: kernel bypass for maximum throughput'],
+     exercises:["Read Cloudflare's blog post on their network architecture (find on blog.cloudflare.com)","Write a simple eBPF program that counts packets by port using bpftrace","Study AWS VPC internals from re:Invent networking talks on YouTube"],
+     resources:["Cloudflare blog — blog.cloudflare.com (filter by Network)","eBPF learning path — ebpf.io/what-is-ebpf"]}
+  ]},
+
+  {id:'os',num:'08',name:'Operating Systems',desc:'Processes, memory management, file systems, Linux internals, performance analysis',time:'~6 weeks',prereq:'Basic programming. Start Month 1 alongside Networking.',
+   levels:[
+    {n:1,t:'Processes & Threads',time:'1 week',why:"Every program you run is a process. Understanding processes is understanding computation at its core.",
+     concepts:['Process vs thread: address space sharing, scheduling differences','Process states: new, ready, running, waiting, terminated — state machine','PCB (Process Control Block): what the kernel tracks per process','fork(): copy-on-write, parent-child relationship','exec(): replace process image, why fork+exec is the Unix idiom','wait()/waitpid(): reaping child processes, zombie processes'],
+     exercises:["Write a C program that forks, child does work, parent waits and reads exit code","Use strace -p to observe system calls of a running Node.js app","Observe context switches per second with perf stat on an idle vs busy system","Create a zombie process intentionally, observe in ps, then reap it"],
+     resources:["Operating Systems: Three Easy Pieces (OSTEP) — free at ostep.org","MIT 6.004 Computation Structures — MIT OCW (YouTube)"]},
+    {n:2,t:'CPU Scheduling',time:'0.5 weeks',why:"Schedulers determine performance under load. Understanding CFS explains why your app behaves oddly.",
+     concepts:['FCFS, SJF, Round Robin — theoretical foundation','MLFQ (Multi-Level Feedback Queue) — what most real schedulers approximate','CFS (Completely Fair Scheduler): red-black tree, virtual runtime (vruntime)','Priority inversion: how Mars Pathfinder crashed and what priority inheritance fixes','cgroups CPU: cpu.shares, cpu.cfs_quota_us, cpu.cfs_period_us — how Docker --cpus works'],
+     exercises:["Observe Linux CFS behavior with perf sched record + perf sched latency","Use cgroups to limit a process to 50% CPU: cgcreate + cgset","Simulate priority inversion with a simple multi-threaded C program"],
+     resources:["OSTEP Chapters 7–10 — free","Linux CFS design document — kernel.org"]},
+    {n:3,t:'Memory Management',time:'1.5 weeks',why:"Memory bugs are the most common source of instability. Understanding virtual memory explains crash behavior.",
+     concepts:['Virtual memory: each process has its own virtual address space, kernel manages mapping','Paging: fixed-size pages, page tables, multi-level page tables (x86-64: 4 levels)','TLB (Translation Lookaside Buffer): page table cache, TLB shootdowns in SMP','Page faults: minor (page in memory, just not mapped), major (page on disk, read it in)','Page replacement: LRU, Clock/CLOCK-Pro — what Linux actually uses','OOM killer: why processes get killed, /proc/PID/oom_score_adj','malloc internals: brk() vs mmap(), slab allocator for kernel objects'],
+     exercises:["Write a C program that demonstrates stack overflow (recursive) and heap exhaustion","Use /usr/bin/time -v to see max RSS and major/minor page faults for any command","Use valgrind --leak-check=full on a C program with a deliberate memory leak","Tune /proc/sys/vm/swappiness and observe behavior under memory pressure"],
+     resources:["OSTEP Chapters 13–23 — free","Julia Evans 'How Memory Works' zine — jvns.ca (free)"]},
+    {n:4,t:'File Systems',time:'1 week',why:"Everything in Linux is a file. File system knowledge is essential for databases and storage performance.",
+     concepts:['Inodes: what they store (metadata but not filename), hard links share inode numbers','Directory entries: just a mapping of name → inode number','ext4 internals: extents (not block lists), journal modes (journal, ordered, writeback)','File system consistency: journal (WAL for file systems) and fsck','VFS (Virtual File System): unified interface for ext4, XFS, tmpfs, procfs','tmpfs: memory-backed FS, no persistence, used for /tmp, /run'],
+     exercises:["Inspect inode numbers with ls -i, create hard and soft links, observe differences","Create an ext4 filesystem on a loop device and mount it: dd + mkfs.ext4 + mount","Use inotifywait to watch file system events in real time","Observe journal writes with iostat while creating/deleting many files"],
+     resources:["OSTEP Chapters 39–43 — free","The Linux Programming Interface (Kerrisk) — key chapters available free online"]},
+    {n:5,t:'I/O Models & System Calls',time:'1 week',why:"I/O is the bottleneck of most backend systems. Node.js's event loop relies on these mechanisms.",
+     concepts:['Blocking I/O: thread blocks until data is ready — simple but costly at scale','Non-blocking I/O: returns EAGAIN immediately if not ready — poll in a loop','Multiplexed I/O: select(), poll() — O(n) scan of all fds (has limits)','epoll: O(1) for active fds, edge-triggered vs level-triggered modes','io_uring: modern async I/O, submission ring + completion ring, eliminates syscall overhead','How Node.js event loop uses libuv which wraps epoll on Linux'],
+     exercises:["Write an epoll-based TCP echo server in C — handle multiple connections with one thread","Compare throughput: blocking server (thread per connection) vs epoll server under 1000 connections","Experiment with io_uring using the liburing helper library"],
+     resources:["Beej's Guide to Network Programming — beej.us/guide/bgnet (free)","io_uring intro posts by Jens Axboe — kernel.dk blog"]},
+    {n:6,t:'Concurrency & Synchronization',time:'1.5 weeks',why:"Race conditions and deadlocks are the hardest bugs to reproduce and fix in production systems.",
+     concepts:['Race condition: outcome depends on non-deterministic scheduling','Critical section, mutual exclusion','Mutex: sleeping lock — gives up CPU while waiting','Spinlock: busy-wait — good for very short critical sections','Semaphore: counting resource, Dijkstra\'s invention','Read-write locks: multiple concurrent readers OR one writer','Deadlock: four Coffman conditions (hold and wait, no preemption, circular wait, mutual exclusion)','Lock-free data structures: CAS (Compare-And-Swap) operation'],
+     exercises:["Write a thread-safe queue in C using pthread mutex","Deliberately create a deadlock between two threads (two mutexes, opposite order)","Implement a lock-free stack using __atomic_compare_exchange in C or Atomics in Node.js","Use helgrind (Valgrind) to detect race conditions in a test program"],
+     resources:["OSTEP Concurrency chapters — free","'Is Parallel Programming Hard?' by Paul McKenney — free PDF online"]},
+    {n:7,t:'Linux Internals',time:'1 week',why:"Linux is the OS your backend runs on. Knowing its internals makes you a significantly better engineer.",
+     concepts:['/proc filesystem: process info, system info, kernel parameters all as files','/sys filesystem: hardware, driver, kernel subsystem configuration','cgroups v2: unified hierarchy, controllers (cpu, memory, io, pids)','Linux namespaces: pid, net, mnt, uts, ipc, user — these are containers','systemd: unit files, service dependencies, journald logging, timers as cron replacement','eBPF: safe kernel-level programs, attached to kprobes, uprobes, tracepoints'],
+     exercises:["Explore /proc/PID for a running process — map every field to a concept","Create a minimal container from scratch using unshare (no Docker) with pid+net+mnt namespaces","Write a systemd service unit for your app with restart policy and logging","Use bpftrace to trace all open() syscalls system-wide: bpftrace -e 'tracepoint:syscalls:sys_enter_openat { ... }'"],
+     resources:["Linux From Scratch — linuxfromscratch.org (free)","Liz Rice 'Containers from Scratch' talk — YouTube (20 min, essential)"]},
+    {n:8,t:'Performance Analysis',time:'1 week',why:"Production performance issues require systematic, tooled investigation — not guessing.",
+     concepts:['USE Method: for every resource (CPU, memory, disk, network) check Utilization, Saturation, Errors','RED Method: for every service check Rate, Errors, Duration (latency)','perf stat: hardware counters, cache misses, IPC (instructions per cycle)','perf record + perf report: sample-based CPU profiling','Flame graphs: visualize where CPU time is spent across the entire call stack','bpftrace: dynamic tracing with eBPF programs'],
+     exercises:["Generate a CPU flame graph for a Node.js app under load using 0x or clinic.js","Use bpftrace to trace all open() calls and show filename + PID","Diagnose a simulated memory pressure scenario with free -h, vmstat 1, and sar","Profile a database query using perf and identify the hottest kernel functions"],
+     resources:["Brendan Gregg's blog and tools — brendangregg.com (free, canonical reference)","0x flame graph profiler for Node.js — GitHub (free)"]},
+    {n:9,t:'Storage & I/O Performance',time:'0.5 weeks',why:"Database and storage performance is fundamentally about I/O characteristics.",
+     concepts:['Block I/O scheduler: mq-deadline (default), bfq (fairness), none (NVMe — no queue needed)','NVMe vs SATA SSD vs HDD: latency, IOPS, bandwidth, queue depth characteristics','RAID levels: 0 (stripe), 1 (mirror), 5 (parity), 10 (mirror+stripe) — tradeoffs','fio: synthetic I/O benchmarking tool — measure IOPS, throughput, latency','Write amplification in SSDs: why TBW (terabytes written) matters for databases'],
+     exercises:["Benchmark your disk with fio: sequential read/write, random 4K read/write","Compare gp2 vs gp3 EBS on AWS with fio (requires an EC2 instance)","Simulate RAID 1 with Linux mdadm on two loop devices"],
+     resources:["fio documentation — fio.readthedocs.io (free)","Brendan Gregg I/O analysis methodology — brendangregg.com"]},
+    {n:10,t:'Kernel Modules & Advanced',time:'0.5 weeks',why:"The best engineers understand what's under the hood — even if they rarely go there.",
+     concepts:['Kernel modules: .ko files, insmod/rmmod/modprobe, /proc/modules','Linux syscall interface: stable ABI guarantee, how userspace calls the kernel','kprobes: attach programs to any kernel function dynamically','uprobes: attach programs to userspace functions','NUMA (Non-Uniform Memory Access): why multi-socket servers need NUMA-aware allocation','Kernel bypass: DPDK, RDMA — when you need maximum network throughput'],
+     exercises:["Write and load a hello-world kernel module that creates a /proc entry","Use kprobes via bpftrace to trace a specific kernel function (e.g. do_sys_open)","Check NUMA topology with numactl --hardware, run a program with numactl --cpunodebind"],
+     resources:["Linux Kernel Module Programming Guide — tldp.org (free)","LWN.net — lwn.net (essential kernel news and deep dives)"]}
+  ]},
+
+  {id:'arch',num:'09',name:'Software Architecture',desc:'SOLID, DDD, event-driven, clean architecture, microservices patterns',time:'~8 weeks',prereq:'MERN background (you have this). Start Month 4.',
+   levels:[
+    {n:1,t:'SOLID Principles',time:'1 week',why:"SOLID is the vocabulary of good object-oriented design. Violations create the technical debt you\'ll spend years fighting.",
+     concepts:['SRP (Single Responsibility): a class/module should have only one reason to change','OCP (Open/Closed): open for extension, closed for modification (use composition/interfaces)','LSP (Liskov Substitution): subtypes must be substitutable for their base types','ISP (Interface Segregation): clients should not depend on interfaces they don\'t use','DIP (Dependency Inversion): depend on abstractions, not concretions — the key to testability'],
+     exercises:["Refactor a messy Express.js controller to follow SRP (separate route, validation, business logic, DB)","Apply DIP to decouple a database layer — inject a repository interface","Find 5 SOLID violations in a popular open-source Node.js project on GitHub"],
+     resources:["Fireship SOLID principles overview — YouTube (quick, visual)","Uncle Bob's Clean Code blog — blog.cleancoder.com (free articles)"]},
+    {n:2,t:'Design Patterns',time:'1.5 weeks',why:"Patterns are reusable solutions to recurring problems. The shared vocabulary of software architecture.",
+     concepts:['Creational: Factory Method, Abstract Factory, Builder (for complex object construction), Singleton (and why to usually avoid it)','Structural: Adapter (bridge incompatible interfaces), Facade (simplify complex subsystem), Decorator (add behavior dynamically), Proxy (control access)','Behavioral: Observer (event system), Strategy (algorithm family), Command (encapsulate actions), Chain of Responsibility, State','Patterns in TypeScript/Node.js context (not Java-heavy examples)'],
+     exercises:["Implement a typed event system using Observer pattern in TypeScript","Build a payment processor using Strategy pattern (Stripe, PayPal, mock — same interface)","Apply Decorator to add logging and caching to any repository method transparently","Use Command pattern to implement undo/redo in a simple text editor"],
+     resources:["Refactoring Guru — refactoring.guru (free, beautiful diagrams)","Christopher Okhravi Design Patterns playlist — YouTube (academic, thorough)"]},
+    {n:3,t:'Clean Architecture',time:'1 week',why:"Clean Architecture is how you build systems that remain maintainable and testable as they grow.",
+     concepts:['The dependency rule: source code dependencies can only point inward','Layers: Entities (enterprise rules) → Use Cases (app rules) → Interface Adapters → Frameworks','Screaming architecture: your folder structure should reveal your domain, not your framework','Hexagonal architecture (ports and adapters): same idea, different framing — ports are interfaces, adapters are implementations','Testing benefits: use cases are pure logic, easy to unit test without DB or HTTP'],
+     exercises:["Rebuild a Node.js CRUD app with Clean Architecture — no framework code in use cases","Add a new database (e.g. add Redis next to Postgres) without touching any use case code","Write unit tests for use cases with mock adapters — see how fast and easy they are"],
+     resources:["Uncle Bob Clean Architecture talks — YouTube (search 'Robert Martin Clean Architecture')","Clean Architecture book — summary on YouTube and InfoQ talks (free)"]},
+    {n:4,t:'Domain-Driven Design (DDD)',time:'2 weeks',why:"DDD is how you align software structure with business complexity. Essential for systems that model real-world domains.",
+     concepts:['Strategic DDD: bounded contexts, ubiquitous language, context map','Tactical DDD: entities (identity), value objects (no identity), aggregates (consistency boundary)','Aggregate design: keep aggregates small, reference other aggregates by ID','Domain events: things that happened in the domain (OrderPlaced, PaymentFailed)','Repositories: collection-oriented interface hiding persistence details','Application services: orchestrate use cases, no business logic here','Context mapping patterns: anticorruption layer, shared kernel, customer-supplier'],
+     exercises:["Model an e-commerce domain: Order aggregate (OrderItem, Money as value object), Product aggregate, User aggregate","Implement domain events: OrderPlaced event published when order is confirmed","Define bounded contexts for a food delivery app: ordering, inventory, delivery, notifications","Apply anticorruption layer to translate between two bounded contexts"],
+     resources:["Eric Evans DDD talks — YouTube (search 'Eric Evans domain driven design')","Vaughn Vernon 'Domain-Driven Design Distilled' talks — InfoQ (free)","DDD community — dddcommunity.org (free articles)"]},
+    {n:5,t:'Event-Driven Architecture',time:'1.5 weeks',why:"Modern distributed systems are built on events. This paradigm shift changes how you think about state and time.",
+     concepts:['Event sourcing: store events (facts) not current state, derive state by replaying','Event store: append-only log, optimistic concurrency with version numbers','CQRS: separate write model (command side, normalized) from read model (query side, denormalized)','Projections: build read models by processing events — can rebuild at any time','Eventual consistency: read model may lag behind write model — design for it','Choreography: services react to events independently (loose coupling, harder to trace)','Orchestration: central saga coordinates the flow (easier to trace, single point of failure)'],
+     exercises:["Implement a bank account using event sourcing: Deposit/Withdraw events, derive balance by replay","Build CQRS: write model in Postgres, read model in Redis — keep in sync via events","Implement choreography-based saga with Kafka: OrderService → InventoryService → PaymentService"],
+     resources:["Greg Young Event Sourcing talks — YouTube (search 'Greg Young event sourcing')","EventStoreDB docs — eventstore.com (concepts are free)"]},
+    {n:6,t:'Microservices Architecture Patterns',time:'1.5 weeks',why:"Microservices patterns solve specific problems. Know the pattern catalog so you don\'t reinvent solutions.",
+     concepts:['API Gateway: single entry point, authentication, rate limiting, routing, response aggregation','BFF (Backend for Frontend): separate gateways for mobile vs web vs partner APIs','Sidecar pattern: deploy helper container alongside each service (logging, proxy, config)','Ambassador pattern: offload network concerns (retry, circuit breaker) to a proxy sidecar','Strangler Fig: incrementally replace monolith behind a facade — never do a big bang rewrite','Database per service: each microservice owns its data, no shared databases'],
+     exercises:["Design an API Gateway for a 5-service e-commerce app — what does it do? What does it not do?","Plan a Strangler Fig migration for a monolith Express app — which feature moves first?","Implement a sidecar that logs all HTTP traffic for any service using Nginx + log format"],
+     resources:["microservices.io — Chris Richardson patterns catalog (free, comprehensive)","Sam Newman 'Building Microservices' — YouTube and InfoQ talks on key chapters (free)"]},
+    {n:7,t:'Observability-Driven Architecture',time:'1 week',why:"Architecture that isn\'t observable is architecture you cannot operate or improve.",
+     concepts:['Design for observability from day one: not an afterthought','Correlation IDs: generate at ingress, propagate through every service and log entry','Structured logging: JSON logs, consistent field names, log levels used correctly','SLO-driven decisions: choose consistency models based on error budget requirements','Feature flags: dark launches, gradual rollouts, instant kill switches','Canary releases: route 1% of traffic to new version before full rollout'],
+     exercises:["Add correlation ID middleware to a 3-service system, verify it appears in all logs","Implement structured logging with pino in Node.js: every log has requestId, userId, durationMs","Set up feature flags with a simple Redis-backed implementation or OpenFeature SDK"],
+     resources:["Honeycomb.io observability guide — honeycomb.io/resources (free)","OpenFeature — openfeature.dev (free, vendor-neutral feature flag standard)"]},
+    {n:8,t:'Resilience Patterns',time:'1 week',why:"Distributed systems fail. Architecture must plan for cascading failures before they happen.",
+     concepts:['Circuit breaker: CLOSED (normal) → OPEN (reject immediately) → HALF-OPEN (test recovery)','Retry with exponential backoff: 1s, 2s, 4s, 8s + jitter (prevents thundering herd)','Bulkhead: isolate failures (separate thread pools or connection pools per dependency)','Timeout hierarchy: client has shorter timeout than server timeout (to avoid orphaned requests)','Graceful degradation: core feature works even if dependencies are down (return cached/default data)','Fallback: if primary service fails, use secondary (cache, default response, static response)'],
+     exercises:["Implement circuit breaker for a downstream API call using opossum (Node.js)","Design a graceful degradation strategy: if recommendation service is down, return top-10 popular items","Run a chaos experiment: kill your payment service, verify order service degrades gracefully (not crashes)"],
+     resources:["'Release It!' by Michael Nygard — key patterns summarized in multiple blog posts","resilience4j docs — resilience4j.readme.io (for pattern reference, Java but concepts apply)","opossum docs — Node.js circuit breaker library (free)"]},
+    {n:9,t:'API Design at Scale',time:'1 week',why:"APIs are forever. Teams build on them. Bad design compounds into years of pain.",
+     concepts:["Richardson Maturity Model: Level 0 (one endpoint), L1 (resources), L2 (HTTP verbs), L3 (HATEOAS)","API versioning: URL path (/v1/, /v2/) vs Accept header vs custom header — tradeoffs","Cursor-based pagination: more reliable than offset/limit for large/dynamic data","Filtering, sorting, field selection (sparse fieldsets) standards","Rate limiting headers: X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset","GraphQL schema design: N+1 problem and DataLoader pattern for batching","gRPC for internal services: contract-first, streaming, type safety"],
+     exercises:["Design a versioned REST API for a social platform — document every endpoint","Build a GraphQL schema with DataLoader to batch user lookups (eliminate N+1)","Write an API style guide document for a hypothetical team of 10 engineers"],
+     resources:["Microsoft REST API Guidelines — GitHub (free, excellent reference)","Apollo GraphQL documentation — apollographql.com (free)","Zalando REST API Guidelines — opensource.zalando.com (free)"]},
+    {n:10,t:'Architecture Decisions & Technical Leadership',time:'1 week',why:"Senior engineers document decisions and communicate tradeoffs. This is how you operate at staff level.",
+     concepts:["ADR (Architecture Decision Record): context, decision, consequences — short format","Fitness functions: automated checks that verify architectural properties (no circular deps, no forbidden imports)","Trade-off analysis: nothing is free — document what you sacrifice","Technical debt: two types (deliberate+reckless vs deliberate+prudent) — treat differently","Engineering principles: explicit team norms for architecture decisions","Tech radar: organize tools into Adopt, Trial, Assess, Hold"],
+     exercises:["Write 5 ADRs for past architectural decisions you've made (even in personal projects)","Implement a fitness function using depcheck or madge to enforce no circular deps in your project","Present an architecture proposal to a mock audience — record yourself, watch it back"],
+     resources:["ADR GitHub — github.com/joelparkerhenderson/architecture-decision-record (free templates)","Thoughtworks Tech Radar — thoughtworks.com/radar (free, updated twice yearly)"]}
+  ]},
+
+  {id:'ai',num:'10',name:'AI / LLM Engineering',desc:'RAG, fine-tuning, agents, vector DBs, production LLM systems',time:'~10 weeks',prereq:'Databases (L1–6), System Design (L1–5), Python basics. Start Month 9.',
+   levels:[
+    {n:1,t:'ML & Transformer Foundations',time:'1.5 weeks',why:"You cannot build reliable AI systems without understanding what\'s happening inside them. Black box = maintenance nightmare.",
+     concepts:['Supervised, unsupervised, reinforcement learning — map to real use cases','Neural network basics: layers, weights, activation functions (ReLU, softmax), backpropagation (conceptual)','Attention mechanism: query/key/value matrices, why it captures long-range dependencies','Transformer architecture: self-attention, multi-head attention, positional encoding, feed-forward layers','Tokens: how text is split (BPE tokenization), why token count matters for latency and cost','Embeddings: dense vector representations, semantic similarity in embedding space','Context window: how much text the model can "see" at once — limits and implications'],
+     exercises:["Run a small transformer model locally with Hugging Face (distilbert, gpt2)","Visualize attention patterns using BertViz or similar tool","Count tokens for different prompt styles using tiktoken","Compare embedding similarity: embed 10 sentences, find most similar pairs with cosine similarity"],
+     resources:["3Blue1Brown Neural Networks series — YouTube (free, essential visual intuition)","Andrej Karpathy 'Let's build GPT from scratch' — YouTube (legendary, 2 hrs)","Fast.ai Practical Deep Learning Part 1 — course.fast.ai (free)"]},
+    {n:2,t:'LLM APIs & Prompt Engineering',time:'1 week',why:"Using LLMs correctly is a skill. Bad prompts waste money, produce garbage output, and break in subtle ways.",
+     concepts:['System prompts: set persona, constraints, output format','Message roles: system, user, assistant — how conversation history works','Temperature (creativity/randomness), top_p (nucleus sampling), max_tokens (cost control)','Few-shot prompting: show examples in the prompt','Zero-shot chain-of-thought: "think step by step" and why it helps','Structured outputs: JSON mode, function calling (tool use) for reliable parsing','Prompt injection: security risk, mitigation strategies','Token cost optimization: prompt caching, batching, model selection'],
+     exercises:["Build a structured data extractor: extract name, email, date from unstructured text using JSON mode","Implement chain-of-thought prompting for a multi-step math problem","Compare outputs across temperature 0, 0.7, 1.0 — document what changes","Implement a simple prompt injection attack, then defend against it"],
+     resources:["Anthropic Prompt Engineering docs — docs.anthropic.com/en/docs/build-with-claude/prompt-engineering (free)","OpenAI Prompt Engineering Guide — platform.openai.com/docs/guides/prompt-engineering (free)","Brex Prompt Engineering Guide — GitHub (free, practical)"]},
+    {n:3,t:'Vector Databases & Embeddings',time:'1.5 weeks',why:"Embeddings are the key building block of all RAG systems. Understanding them deeply makes you more effective.",
+     concepts:['Embedding models: text-embedding-3-small (OpenAI), embed-v3 (Cohere), BGE (open source)','Cosine similarity vs dot product vs Euclidean distance — which to use and why','Approximate Nearest Neighbor (ANN): HNSW (Hierarchical Navigable Small World graph) algorithm','IVF (Inverted File Index): cluster-based ANN, faster but less accurate','pgvector: vector storage in Postgres — keep data collocated','Pinecone, Weaviate, Qdrant, Chroma — managed vs self-hosted tradeoffs','Hybrid search: combine BM25 (keyword) + vector search, weighted with Reciprocal Rank Fusion (RRF)'],
+     exercises:["Build semantic search over your notes/documents using pgvector + Postgres","Compare embedding models: embed 100 diverse sentences, evaluate retrieval quality on test queries","Implement hybrid search: BM25 + vector with RRF fusion — compare to vector-only"],
+     resources:["pgvector GitHub — github.com/pgvector/pgvector (free)","Pinecone Learning Center — pinecone.io/learn (free)","Weaviate Academy — weaviate.io/developers/academy (free)"]},
+    {n:4,t:'RAG: Retrieval-Augmented Generation',time:'2 weeks',why:"RAG is the most practical LLM pattern for backend engineers. It makes LLMs factual and up-to-date.",
+     concepts:['Naive RAG: ingest → chunk → embed → store → retrieve → generate','Chunking strategies: fixed-size (simple), recursive character (better), semantic (best for coherence)','Retrieval: top-K, similarity threshold, MMR (Maximal Marginal Relevance) for diversity','Reranking: cross-encoder models rescore retrieved chunks more accurately than embedding similarity','Context window management: how many chunks to include, overlap, ordering','RAGAS: evaluation framework — faithfulness, answer relevance, context precision, context recall','Advanced RAG: HyDE (hypothetical document embeddings), query expansion, multi-query'],
+     exercises:["Build a RAG chatbot over a collection of PDFs using LangChain + pgvector","Add a reranker: compare retrieval quality before and after (RAGAS metrics)","Implement HyDE: generate hypothetical answer first, embed it for retrieval — compare results","Build an evaluation dataset for your RAG pipeline and run RAGAS"],
+     resources:["LangChain RAG from scratch series — YouTube (Greg Kamradt, free, essential)","LlamaIndex documentation — docs.llamaindex.ai (free)","RAGAS documentation — docs.ragas.io (free)"]},
+    {n:5,t:'LLM Agents & Tool Use',time:'1.5 weeks',why:"Agents are where LLMs go from impressive demos to production systems that do real work.",
+     concepts:['ReAct (Reason + Act) pattern: think about action, take action, observe result, repeat','Tool/function calling: describe tools in schema, model decides when to call them','Tool types: search, code execution, database query, API calls, file operations','Multi-step planning: break complex tasks into steps, execute sequentially','Memory types: in-context (conversation history), external (vector store), episodic (past interactions)','Agent failure modes: hallucinated tool calls, infinite loops, prompt injection via tool outputs','Multi-agent systems: planner + executor, critic + generator'],
+     exercises:["Build a coding agent that can write, execute Python code, and fix errors in a loop","Build a research agent: searches web, reads pages, synthesizes into a structured report","Implement a multi-agent system: planner agent creates a plan, executor agent implements each step","Add memory to an agent: store past conversations in a vector DB, retrieve relevant history"],
+     resources:["LangGraph documentation — langchain-ai.github.io/langgraph (free)","Anthropic tool use documentation — docs.anthropic.com (free)","Andrew Ng Agentic AI short courses — deeplearning.ai/courses (many free)"]},
+    {n:6,t:'Fine-tuning & Model Customization',time:'1.5 weeks',why:"RAG doesn\'t solve everything. Sometimes you need a model that thinks, formats, or behaves differently.",
+     concepts:['Decision tree: prompt engineering first → RAG for knowledge → fine-tuning for behavior/style/format','Full fine-tuning vs LoRA (Low-Rank Adaptation) vs QLoRA (quantized LoRA) — memory requirements','Dataset quality vs quantity: 100 high-quality examples beat 10,000 noisy ones','Dataset formats: instruction tuning (Alpaca), chat format (ShareGPT), DPO pairs','RLHF (concept): SFT → reward model → PPO — why it\'s hard and expensive','Evaluation: BLEU (translation), ROUGE (summarization), LLM-as-judge (most practical for chat)'],
+     exercises:["Fine-tune Llama 3.2 3B on a custom dataset using QLoRA with Unsloth (free on Colab)","Create a 200-example instruction dataset for a specific task (e.g. code review, SQL generation)","Evaluate before vs after fine-tuning using LLM-as-judge pipeline","Build an LLM-as-judge evaluation pipeline: use GPT-4 to score responses on your benchmark"],
+     resources:["Hugging Face fine-tuning course — huggingface.co/learn/nlp-course (free)","Unsloth — GitHub (fast, memory-efficient fine-tuning, free)","Axolotl — GitHub (fine-tuning framework, free)"]},
+    {n:7,t:'Production LLM Systems',time:'1.5 weeks',why:"Getting an LLM demo to work is easy. Getting it to production reliably and economically is hard.",
+     concepts:['Streaming responses: why users prefer it, SSE and WebSocket delivery','Semantic caching: cache LLM responses by embedding similarity (not exact key match)','Prompt caching: Anthropic and OpenAI cache common prefixes (system prompt + few-shot examples)','LLM observability: trace every prompt + response + latency + tokens + cost','Guardrails: input validation (detect harmful/off-topic), output validation (schema check, PII detection)','Hallucination mitigation: grounding with RAG, citation requirements, verification chains','Cost management: model routing (cheap model first, upgrade if needed), token budgets'],
+     exercises:["Add streaming to your RAG chatbot — both backend SSE and frontend rendering","Implement a semantic cache for LLM responses using Redis + embeddings (cache hit reduces cost by 80%+)","Set up LangSmith or Langfuse tracing — instrument every LLM call in your agent","Build a guardrail that detects and redacts PII before sending to the LLM API"],
+     resources:["LangSmith documentation — docs.smith.langchain.com (free tier)","Langfuse — langfuse.com (open source, free self-hosted)","Guardrails AI — guardrailsai.com (free)"]},
+    {n:8,t:'LLM Infrastructure & Deployment',time:'1.5 weeks',why:"Self-hosting models is increasingly practical, cheaper at scale, and required for private data.",
+     concepts:['vLLM: continuous batching, PagedAttention (KV cache management), OpenAI-compatible API','Ollama: local model serving, model library, very simple to use','OpenAI-compatible API: any client that works with OpenAI works with vLLM or Ollama','Model quantization formats: GGUF (llama.cpp), GPTQ (GPU quantization), AWQ (activation-aware)','4-bit vs 8-bit vs FP16: memory requirements, speed, quality tradeoffs','Batch inference: process many requests offline (much cheaper per token than real-time)'],
+     exercises:["Deploy Llama 3 8B with vLLM on a GPU instance (use runpod.io cheaply)","Benchmark throughput: tokens/second for 4-bit vs 8-bit vs FP16 quantization","Set up Ollama locally, run Llama 3.2 3B, build a Node.js app against the OpenAI-compatible API","Compare cost: OpenAI API vs self-hosted vLLM for 1M tokens/day workload"],
+     resources:["vLLM documentation — docs.vllm.ai (free)","Ollama documentation — ollama.ai (free)","Tim Dettmers quantization blog — huggingface.co/blog (free, explains GPTQ/QLoRA)"]},
+    {n:9,t:'Multimodal & Document AI',time:'1 week',why:"Modern AI systems increasingly handle text, images, audio, and PDFs together.",
+     concepts:['Vision-language models: GPT-4V, Claude 3.5 vision, Llama 3.2 Vision — image + text input','Document parsing strategies: OCR-based, native PDF text extraction, layout-aware (LayoutLM)','Table extraction: structure detection, HTML/markdown conversion','Multimodal RAG: embed images with CLIP, retrieve images alongside text','Audio: Whisper for transcription, speaker diarization (who said what)','Structured extraction from documents: invoices, contracts, forms'],
+     exercises:["Build a document parser that extracts structured data from invoice images (number, date, line items, total)","Build multimodal RAG: index a PDF with embedded images, answer questions requiring both text and image context","Create a pipeline: audio recording → Whisper transcription → summarization → action item extraction"],
+     resources:["Unstructured.io — unstructured.io/docs (free tier, document parsing)","Anthropic Vision documentation — docs.anthropic.com (free)","OpenAI Cookbook — github.com/openai/openai-cookbook (free examples)"]},
+    {n:10,t:'AI Evaluation, Safety & Governance',time:'1 week',why:"Unevaluated AI systems are liabilities. Safety and governance are table stakes for production.",
+     concepts:['Evaluation types: automated metrics, human evaluation, LLM-as-judge, behavioral testing','Benchmark vs task-specific evals: MMLU/HellaSwag vs your specific use case','Adversarial testing: prompt injection (indirect and direct), jailbreaks, data extraction attacks','Red teaming: systematic adversarial testing by a dedicated team','Hallucination detection: confidence estimation, self-consistency checking, citation verification','AI governance: data lineage, model cards, responsible use policies, compliance (GDPR for training data)'],
+     exercises:["Build a comprehensive eval suite for your RAG system: 50+ test questions with expected answers","Run adversarial tests on your agent: can you exfiltrate the system prompt? Can you inject via tool outputs?","Implement a fact-checking layer: LLM claims → retrieve evidence → verify each claim","Write a model card for your fine-tuned model"],
+     resources:["OpenAI Evals framework — GitHub (free)","HELM benchmark — crfm.stanford.edu/helm (free)","Anthropic Responsible Scaling Policy — anthropic.com (free)"]}
+  ]}
+];
+
+const TIMELINE_DATA = [
+  {month:'Month 1',focus:'Foundations: Networking + OS + DSA begins',
+   parallel:['Networking L1–L5 (OSI through TLS)','Operating Systems L1–L4 (processes, scheduling, memory, file systems)','DSA L1–L3 (arrays, linked lists, sorting)'],
+   sequential:['No prerequisites — start all three simultaneously. These are the bedrock that everything else depends on.'],
+   weekdays:'Networking + OS theory: read OSTEP chapters, watch Networking videos (1–2 hrs)',
+   weekends:'DSA problem solving on LeetCode + practical exercises: Wireshark, strace, subnetting practice (4–5 hrs)',
+   milestone:'You can explain a TCP 3-way handshake in detail, describe virtual memory and page faults, and solve any LeetCode easy problem in under 20 minutes. You can subnet a /24 into any number of subnets by hand without looking anything up.'},
+  {month:'Month 2',focus:'Databases begin + Docker basics + DSA continues',
+   parallel:['Database Engineering L1–L4 (SQL mastery through transactions)','Docker L1–L3 (Docker fundamentals through Compose)','DSA L4–L5 (trees and heaps)'],
+   sequential:['Databases: start after basic SQL confidence (you likely have this from MERN)','Docker: start after OS L1 (you now understand namespaces and cgroups conceptually)'],
+   weekdays:'Database Engineering: SQL practice on SQLZoo + read Postgres docs (1–2 hrs)',
+   weekends:'Docker projects: Dockerize your app, Docker Compose setup + DSA tree and heap problems (4–5 hrs)',
+   milestone:'Can write complex SQL including CTEs and window functions without reference. Has a multi-service app running in Docker Compose. Can solve medium LeetCode tree problems (binary tree level order, validate BST) within 30 minutes.'},
+  {month:'Month 3',focus:'DB indexing + Networking completes + Docker/K8s begins + DSA graphs',
+   parallel:['Database Engineering L5–L7 (query optimization, replication, sharding)','Networking L6–L10 (HTTP/2, load balancers, troubleshooting, eBPF)','Docker/K8s L4–L5 (Kubernetes fundamentals and networking)','DSA L6–L7 (graphs, shortest path)'],
+   sequential:['Kubernetes starts after Docker L3 (Compose)','Networking completing this month unlocks Distributed Systems next month'],
+   weekdays:'Kubernetes on minikube: deploy, scale, debug pods (1–2 hrs)',
+   weekends:'Build containerized multi-service app on K8s + DB replication setup + DSA graphs (4–5 hrs)',
+   milestone:'Can read EXPLAIN ANALYZE output and add the right index to fix a slow query. Has a 3-service app deployed on minikube with Ingress. Can solve graph problems (number of islands, course schedule) within 40 minutes.'},
+  {month:'Month 4',focus:'Distributed Systems begins + Architecture + System Design begins + DSA DP',
+   parallel:['Distributed Systems L1–L4 (CAP, consistency, replication, Raft)','Software Architecture L1–L4 (SOLID, patterns, clean arch, DDD intro)','System Design L1–L4 (estimation, load balancing, caching, databases in design)','DSA L8 — Dynamic Programming (hardest month for DSA)'],
+   sequential:['Distributed Systems requires: Networking L1–8 ✓, Databases L1–6 ✓, OS L1–4 ✓','System Design requires: Databases L1–4 ✓, Networking basics ✓'],
+   weekdays:'Distributed Systems theory: read DDIA chapters, watch MIT 6.824 (1–2 hrs)',
+   weekends:'System Design practice: draw designs, write design docs + Architecture refactoring exercises + DSA DP problems (4–5 hrs)',
+   milestone:'Can explain CAP theorem with a concrete example (Postgres vs Cassandra). Can implement Raft leader election conceptually. Can draw a complete URL shortener design with estimates, schema, and scaling strategy. Solving medium DP problems (coin change, LCS).'},
+  {month:'Month 5',focus:'Cloud AWS begins + Distributed Systems mid + K8s production + DSA completes',
+   parallel:['Cloud AWS L1–L4 (IAM, EC2, VPC, storage)','Distributed Systems L5–L7 (distributed transactions, storage systems, Kafka deep dive)','Docker/K8s L6–L8 (Helm, K8s security, observability)','DSA L9–L10 (backtracking, final patterns, Blind 75)'],
+   sequential:['Cloud AWS requires: Networking L1–4 ✓, Docker basics ✓'],
+   weekdays:'AWS labs on free tier (spend the money — it\'s worth it) + Distributed Systems theory (1–2 hrs)',
+   weekends:'Build: ECS-deployed API + Kafka event pipeline + mock interviews + DSA Blind 75 (4–5 hrs)',
+   milestone:'Has a real application deployed on AWS ECS Fargate with a proper VPC (not default VPC). Understands 2PC failure modes and saga pattern. Has Kafka running with a consumer group. DSA Blind 75 complete. Doing 5 mock interviews this month.'},
+  {month:'Month 6',focus:'Cloud advanced + System Design mid + Architecture completes — First major capstone',
+   parallel:['Cloud AWS L5–L8 (RDS, ECS/EKS, serverless, IaC with CDK)','System Design L5–L7 (message queues, microservices, designing real systems I)','Software Architecture L5–L8 (event-driven, microservices patterns, resilience)'],
+   sequential:['Cloud L5+ requires VPC understanding (L3) ✓ and IAM basics (L1) ✓'],
+   weekdays:'System Design mock interviews: design Twitter, YouTube, Uber out loud (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 1: URL Shortener (complete end-to-end: Node.js + Postgres + Redis + Docker + deployed on AWS ECS with CDK) (4–5 hrs)',
+   milestone:'DSA COMPLETE (Blind 75 done, doing timed mock interviews). Can design any standard system design interview question (Twitter, Uber, YouTube, Netflix). Has a fully deployed production-grade URL shortener on AWS as portfolio project.'},
+  {month:'Month 7',focus:'Distributed Systems completes + Cloud advanced + OS completes — Second capstone',
+   parallel:['Distributed Systems L8–L10 (time/clocks, observability, research papers)','Cloud AWS L9–L10 (observability, multi-region)','OS L5–L10 (I/O, concurrency, Linux internals, performance)','K8s L9–L10 (production autoscaling, service mesh)'],
+   sequential:['OS advanced levels require solid understanding of L1–L4 basics'],
+   weekdays:'Read one distributed systems paper per week, write 1-page summary. Watch Brendan Gregg talks. (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 2: Distributed task queue (Kafka + multiple worker services + K8s with HPA + Prometheus/Grafana monitoring) (4–5 hrs)',
+   milestone:'Can discuss Google Spanner\'s TrueTime and why it matters. Can generate flame graphs for a Node.js app. Has Prometheus + Grafana monitoring running on K8s. Has distributed task queue as portfolio project. K8s production-grade knowledge.'},
+  {month:'Month 8',focus:'System Design completes + Architecture completes + DB completes — Third capstone',
+   parallel:['System Design L8–L10 (complex systems, distributed systems in design, production SRE)','Software Architecture L9–L10 (API design, ADRs, tech leadership)','Database Engineering L8–L10 (NoSQL, internals, performance tuning)'],
+   sequential:['System Design L9 requires Distributed Systems L1–6 ✓'],
+   weekdays:'Mock system design interviews DAILY — find a partner on Pramp or interviewing.io. Do at least 1/day. (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 3: E-commerce platform backend (DDD aggregates + CQRS + event sourcing + Postgres + Redis + gRPC + REST APIs + Docker Compose) (4–5 hrs)',
+   milestone:'System Design COMPLETE. Architecture COMPLETE. Database Engineering COMPLETE. 3 major portfolio projects. READY FOR SENIOR BACKEND ENGINEER INTERVIEWS at most companies. Start applying this month.'},
+  {month:'Month 9',focus:'AI Engineering begins + Interview push hard',
+   parallel:['AI Engineering L1–L4 (foundations, prompting, vector DBs, RAG)','System Design mock interviews 3× per week (must maintain sharpness)','DSA mock interviews 2× per week (must maintain sharpness)','Applying to 3–5 companies per week'],
+   sequential:['AI Engineering requires: Databases (pgvector uses Postgres) ✓, System Design basics ✓, Python basics (learn if you don\'t know)'],
+   weekdays:'AI Engineering concepts + prompting experiments with real APIs (1–2 hrs)',
+   weekends:'Build first RAG system + mock interview practice + company research and applications (4–5 hrs)',
+   milestone:'First RAG chatbot built and working. Passed 2+ phone screens. Can discuss RAG architecture in a system design interview context. Actively interviewing.'},
+  {month:'Month 10',focus:'AI Engineering mid + Maximizing interview throughput',
+   parallel:['AI Engineering L5–L7 (agents, fine-tuning, production LLM systems)','Mock interviews daily','Active interview processes: phone screens, technicals, onsites'],
+   sequential:['Agents (L5) requires solid tool use mastery (L2) and some production awareness'],
+   weekdays:'AI Engineering + company-specific prep (interview prep for companies in pipeline) (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 4: AI-powered semantic search system (embeddings + pgvector + hybrid search + reranking + streaming API + LangSmith tracing) (4–5 hrs)',
+   milestone:'INTERVIEW-READY CHECKPOINT: All core backend domains complete. 4 portfolio projects. Actively interviewing. Should receive first senior engineer offer this month or next.'},
+  {month:'Month 11',focus:'AI Engineering production + Closing offers + Negotiating',
+   parallel:['AI Engineering L8–L9 (LLM infrastructure, multimodal)','Closing interview processes','Offer negotiation'],
+   sequential:['LLM infrastructure (L8) requires some hands-on model serving experience from L7'],
+   weekdays:'AI topics + interview prep for remaining processes (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 5: Production LLM API service (vLLM + Nginx rate limiting + Redis semantic cache + Prometheus metrics + EKS deployment) (4–5 hrs)',
+   milestone:'Full production AI system deployed. Can confidently discuss LLMOps in interviews. Negotiating or have accepted an offer at senior level.'},
+  {month:'Month 12',focus:'AI Engineering completes + Portfolio polished + Growth mindset',
+   parallel:['AI Engineering L10 (evals and safety)','Portfolio documentation and write-ups','Continue learning (this never stops)'],
+   sequential:['Evals (L10) requires full understanding of production AI systems from L7–L9'],
+   weekdays:'Company-specific onboarding prep + AI evals work (1–2 hrs)',
+   weekends:'CAPSTONE PROJECT 6: Full-stack multi-tenant backend platform (microservices + K8s + Kafka + Postgres + pgvector + AI features + CDK IaC + full observability) (4–5 hrs)',
+   milestone:'CURRICULUM COMPLETE. Portfolio of 6 capstone projects covering all 10 domains. Senior backend + AI engineering level. The learning continues — this was just the foundation.'}
+];
+
+const PROJECTS_DATA = [
+  {month:'Month 6',name:'URL Shortener at Scale',domains:['System Design','Databases','Docker','Cloud AWS'],
+   desc:'Full URL shortener with custom domains, click analytics, Redis caching layer, distributed rate limiting, and auto-expiring links. Deployed on AWS ECS Fargate with CDK. Handles 10,000 req/s with sub-10ms p99 latency.',
+   stack:'Node.js + Postgres + Redis + Nginx + Docker + AWS ECS + CDK',
+   why:'Demonstrates: API design, database schema design, caching strategy, containerization, and cloud deployment in one project.'},
+  {month:'Month 7',name:'Distributed Task Queue',domains:['Distributed Systems','Kafka','Kubernetes','Monitoring'],
+   desc:'Job queue system with Kafka-backed job storage, multiple worker service types (CPU-bound, I/O-bound), exactly-once job execution semantics, retry with exponential backoff, dead-letter queues, Prometheus metrics, and K8s HPA that scales workers based on Kafka consumer lag.',
+   stack:'Node.js + Kafka + Postgres + Redis + K8s + Helm + Prometheus + Grafana + KEDA',
+   why:'Demonstrates: async processing, exactly-once semantics, K8s operations, and production monitoring.'},
+  {month:'Month 8',name:'E-commerce Platform Backend',domains:['Architecture','Databases','System Design','gRPC','Auth'],
+   desc:'DDD-modeled e-commerce backend with 5 bounded contexts (catalog, ordering, inventory, payment, notifications). CQRS with separate read/write models. Event sourcing for the order aggregate. Postgres for writes, Redis for read projections. REST API for external, gRPC for internal service communication. JWT auth with refresh tokens.',
+   stack:'Node.js/TypeScript + Postgres + Redis + Kafka + gRPC + REST + Docker Compose',
+   why:'Demonstrates: DDD, CQRS, event sourcing, service communication, auth — the full senior backend skill set.'},
+  {month:'Month 10',name:'AI-Powered Semantic Search',domains:['AI Engineering','Databases','System Design'],
+   desc:'Semantic search system over a large document corpus. Custom chunking and embedding pipeline. pgvector for storage. Hybrid search (BM25 + vector with RRF fusion). Cross-encoder reranker for result quality. Streaming API responses. LangSmith tracing for every query. RAGAS evaluation dashboard.',
+   stack:'Node.js/Python + Postgres + pgvector + LangChain + OpenAI/Anthropic API + LangSmith',
+   why:'Demonstrates: RAG architecture, vector databases, production LLM observability, and evaluation.'},
+  {month:'Month 11',name:'Production LLM API Service',domains:['AI Engineering','Docker','Cloud AWS','Networking'],
+   desc:'Self-hosted LLM API service. vLLM backend serving Llama 3 8B (quantized). Nginx reverse proxy with rate limiting per API key. Redis semantic cache (80%+ cache hit rate for common queries). Prometheus metrics dashboard. Deployed on EKS with spot instance node group. OpenAI-compatible API so any client works.',
+   stack:'vLLM + Nginx + Redis + Prometheus + Grafana + EKS + CDK + OpenAI-compatible API',
+   why:'Demonstrates: LLM infrastructure, cost optimization, production monitoring, and K8s operations.'},
+  {month:'Month 12',name:'Multi-Tenant SaaS Backend Platform',domains:['All 10 Domains'],
+   desc:'Full multi-tenant SaaS backend. Microservices (auth, billing, core product, notifications, AI) on K8s. Event-driven with Kafka. Postgres per-tenant with row-level security. pgvector for AI features (semantic search, RAG). AI features: RAG chatbot + semantic search + auto-tagging. Full observability stack (Prometheus + Grafana + Loki + Jaeger). CDK for all infrastructure. Route 53 + CloudFront for global distribution.',
+   stack:'All: Node.js/TypeScript + Postgres + Redis + Kafka + K8s + EKS + CDK + OpenTelemetry + vLLM',
+   why:'The capstone that combines every domain. Portfolio centerpiece for senior engineer and above interviews.'}
+];
+
+// ===================== RENDERING =====================
+
+function nav(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0});
+}
+
+function toggleLevel(card) {
+  card.classList.toggle('open');
+}
+function toggleMonth(el) {
+  el.closest('.month-card').classList.toggle('open');
+}
+
+// Render overview grid
+const ovGrid = document.getElementById('ov-grid');
+DOMAINS.forEach(d => {
+  const el = document.createElement('div');
+  el.className = 'ov-card';
+  el.innerHTML = `<div class="ov-num">${d.num}</div><div class="ov-name">${d.name}</div><div class="ov-desc">${d.desc}</div><div class="ov-time">⏱ ${d.time}</div>`;
+  el.onclick = () => {
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    const navEls = document.querySelectorAll('.nav-item');
+    navEls.forEach(n => { if(n.getAttribute('onclick') && n.getAttribute('onclick').includes(d.id)) n.classList.add('active'); });
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+d.id).classList.add('active');
+    window.scrollTo({top:0});
+  };
+  ovGrid.appendChild(el);
+});
+
+// Render domain panels
+DOMAINS.forEach(d => {
+  const panel = document.getElementById('panel-' + d.id);
+  let html = `<div class="page-header"><h1>${d.name}</h1><p class="subtitle">⚡ Prerequisites: ${d.prereq}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge badge-blue">Domain ${d.num}</span><span class="badge badge-green">${d.time}</span></div></div>`;
+  html += `<div class="levels-grid">`;
+  d.levels.forEach(l => {
+    html += `<div class="level-card" onclick="toggleLevel(this)">
+      <div class="level-card-header"><span class="level-label">Level ${l.n} &bull; ${l.time}</span><span class="level-chevron">›</span></div>
+      <div class="level-title">${l.t}</div>
+      <div class="level-detail">
+        <div class="why-box">${l.why}</div>
+        <div class="detail-label">Concepts to learn</div>
+        <ul class="detail-list">${l.concepts.map(c=>`<li>${c}</li>`).join('')}</ul>
+        <div class="detail-label">Exercises & projects</div>
+        <ul class="detail-list">${l.exercises.map(e=>`<li>${e}</li>`).join('')}</ul>
+        <div class="detail-label">Free resources</div>
+        <div>${l.resources.map(r=>`<span class="resource-chip">🔗 ${r}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  panel.innerHTML = html;
+});
+
+// Render timeline
+const timelineContainer = document.getElementById('timeline-container');
+TIMELINE_DATA.forEach((m,i) => {
+  const el = document.createElement('div');
+  el.className = 'month-card';
+  el.innerHTML = `
+    <div class="month-header" onclick="toggleMonth(this)">
+      <span class="month-label">${m.month}</span>
+      <span class="month-focus">${m.focus}</span>
+      <span class="month-chevron">›</span>
+    </div>
+    <div class="month-body">
+      <div class="two-col">
+        <div>
+          <div class="detail-label">Study in parallel</div>
+          <div class="tag-row">${m.parallel.map(p=>`<span class="tag">${p}</span>`).join('')}</div>
+          <div class="detail-label" style="margin-top:10px">Weekday focus (1–2 hrs)</div>
+          <p style="font-size:13px;color:var(--text2)">${m.weekdays}</p>
+          <div class="detail-label" style="margin-top:10px">Weekend focus (4–5 hrs)</div>
+          <p style="font-size:13px;color:var(--text2)">${m.weekends}</p>
+        </div>
+        <div>
+          <div class="detail-label">Sequential constraints</div>
+          <ul class="detail-list">${m.sequential.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="milestone-box"><strong>🎯 Month ${i+1} Milestone:</strong> ${m.milestone}</div>
+    </div>`;
+  timelineContainer.appendChild(el);
+});
+
+// Render projects
+const projContainer = document.getElementById('projects-container');
+PROJECTS_DATA.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'proj-card';
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div class="proj-title">${p.name}</div>
+      <span class="badge badge-blue" style="white-space:nowrap;margin-left:8px">${p.month}</span>
+    </div>
+    <div class="proj-desc">${p.desc}</div>
+    <div class="detail-label">Stack</div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:8px">${p.stack}</p>
+    <div class="detail-label">Why this project</div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:8px">${p.why}</p>
+    <div class="tag-row">${p.domains.map(d=>`<span class="tag">${d}</span>`).join('')}</div>`;
+  projContainer.appendChild(el);
+});
+
+// Render progress tracker
+function renderProgress() {
+  const saved = JSON.parse(localStorage.getItem('curriculum_progress') || '{}');
+  const container = document.getElementById('progress-container');
+  let total = 0, done = 0;
+  let html = '';
+  DOMAINS.forEach(d => {
+    let domainDone = 0;
+    html += `<div style="margin-bottom:1.25rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+        <h3 style="font-size:14px">${d.num} — ${d.name}</h3>
+        <span class="badge badge-blue" id="prog-${d.id}-count">0/${d.levels.length}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px">`;
+    d.levels.forEach(l => {
+      const key = `${d.id}-${l.n}`;
+      const checked = saved[key] ? 'checked' : '';
+      if(saved[key]) { done++; domainDone++; }
+      total++;
+      html += `<label style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;color:var(--text3)">
+        <input type="checkbox" ${checked} data-key="${key}" data-domain="${d.id}" style="cursor:pointer" onchange="updateProgress(this)">
+        L${l.n}
+      </label>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = `<div class="dep-chain" style="margin-bottom:1.25rem"><span style="font-size:14px;font-weight:600">${done}/${total} levels complete</span><div style="flex:1;background:var(--border);height:6px;border-radius:3px;overflow:hidden"><div style="height:100%;background:var(--accent);width:${Math.round(done/total*100)}%"></div></div><span style="font-size:13px;color:var(--text2)">${Math.round(done/total*100)}%</span></div>` + html;
+}
+
+function updateProgress(checkbox) {
+  const saved = JSON.parse(localStorage.getItem('curriculum_progress') || '{}');
+  if(checkbox.checked) saved[checkbox.dataset.key] = true;
+  else delete saved[checkbox.dataset.key];
+  localStorage.setItem('curriculum_progress', JSON.stringify(saved));
+}
+function saveProgress() {
+  alert('Progress auto-saves on every checkbox click. Your progress is stored in this browser.');
+}
+function clearProgress() {
+  if(confirm('Clear all progress? This cannot be undone.')) {
+    localStorage.removeItem('curriculum_progress');
+    renderProgress();
+  }
+}
+
+// Search
+function doSearch(q) {
+  const results = document.getElementById('search-results');
+  if(!q || q.length < 2) { results.innerHTML = ''; return; }
+  q = q.toLowerCase();
+  const hits = [];
+  DOMAINS.forEach(d => {
+    d.levels.forEach(l => {
+      const text = [l.t, ...l.concepts, ...l.exercises, ...l.resources].join(' ').toLowerCase();
+      if(text.includes(q)) {
+        hits.push({domain: d.name, domainId: d.id, level: l.n, title: l.t, match: l.t.toLowerCase().includes(q) ? 'title match' : 'concept match'});
+      }
+    });
+  });
+  if(hits.length === 0) { results.innerHTML = '<p style="font-size:13px;color:var(--text3)">No results found.</p>'; return; }
+  results.innerHTML = `<p style="font-size:12px;color:var(--text3);margin-bottom:.5rem">${hits.length} results</p>` +
+    hits.map(h => `<div class="search-hit" onclick="goToLevel('${h.domainId}')">
+      <div class="search-hit-domain">${h.domain} — Level ${h.level} (${h.match})</div>
+      <div>${h.title}</div>
+    </div>`).join('');
+}
+
+function goToLevel(domainId) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+domainId).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+domainId+"'")) n.classList.add('active');
+  });
+  window.scrollTo({top:0});
+}
+
+// Scroll to top button
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('scrolltop');
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+
+// Init progress on load
+renderProgress();
+</script>
+</body>
+</html>
